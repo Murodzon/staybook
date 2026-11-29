@@ -1,5 +1,6 @@
-# Только база данных для локальной разработки.
-# Порт 5436 на хосте, чтобы не конфликтовать с другими PostgreSQL на 5432.
+# Весь проект:                  docker compose up -d --build --wait  → http://localhost:3000
+# Только база для разработки:   docker compose up -d --wait db
+# Пароль postgres подходит только для локального запуска: порты открыты лишь на этом компьютере.
 services:
   db:
     image: postgres:16
@@ -7,10 +8,29 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: staybook
+    # Порт 5436 на хосте, чтобы не конфликтовать с другими PostgreSQL на 5432.
     ports: ["127.0.0.1:5436:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres", "-d", "staybook"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    init: true
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://postgres:postgres@db:5432/staybook
+      APP_TIMEZONE: Asia/Bishkek
+      LOG_LEVEL: info
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       interval: 5s
       timeout: 5s
       retries: 10

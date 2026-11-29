@@ -2,12 +2,32 @@
 
 Платформа бронирования номеров в отелях. Дизайн: [Technical_Design.md](Technical_Design.md).
 
-## Запуск (PowerShell)
+## Запуск всего проекта через Docker (PowerShell)
 
-Нужны Node.js 24+ и Docker.
+Нужен только запущенный Docker Desktop. Из папки проекта:
 
 ```powershell
-docker compose up -d --wait
+docker compose up -d --build --wait
+```
+
+Сайт: http://localhost:3000. После изменений в коде выполните эту команду ещё раз.
+
+Остановить (данные базы сохранятся):
+
+```powershell
+docker compose down
+```
+
+## Запуск для разработки
+
+Нужны Node.js 24+ и Docker. Контейнер приложения занимает порт 3000, поэтому его нужно остановить:
+
+```powershell
+docker compose stop app
+```
+
+```powershell
+docker compose up -d --wait db
 cd server
 npm install
 copy .env.example .env   # задать свой JWT_SECRET
