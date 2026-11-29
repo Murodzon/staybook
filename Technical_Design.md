@@ -450,7 +450,7 @@ staybook/
 │       └── main.tsx
 ├── server/
 │   ├── migrations/               # SQL-миграции
-│   ├── scripts/seed.ts           # тестовые данные
+│   ├── src/seed.ts               # тестовые данные
 │   ├── src/
 │   │   ├── app.ts                # сборка Express
 │   │   ├── server.ts             # запуск
@@ -576,6 +576,7 @@ erDiagram
         text short_description
         text description
         text amenities "массив строк"
+        text name_ky "переводы: колонки _ky и _en, раздел 8.9"
         boolean is_published
     }
     HOTEL_MANAGERS {
@@ -692,10 +693,18 @@ CREATE TABLE users (
 CREATE TABLE hotels (
   id                bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name              text    NOT NULL CHECK (char_length(name) BETWEEN 2 AND 150),
+  name_ky           text    CHECK (char_length(name_ky) BETWEEN 2 AND 150),
+  name_en           text    CHECK (char_length(name_en) BETWEEN 2 AND 150),
   city              text    NOT NULL,
   address           text    NOT NULL,
+  address_ky        text,
+  address_en        text,
   short_description text    NOT NULL CHECK (char_length(short_description) <= 200),
+  short_description_ky text CHECK (char_length(short_description_ky) <= 200),
+  short_description_en text CHECK (char_length(short_description_en) <= 200),
   description       text,
+  description_ky    text,
+  description_en    text,
   amenities         text[]  NOT NULL DEFAULT '{}',
   is_published      boolean NOT NULL DEFAULT true,
   created_at        timestamptz NOT NULL DEFAULT now()
@@ -715,6 +724,8 @@ CREATE TABLE rooms (
   room_type       text     NOT NULL,
   capacity        smallint NOT NULL CHECK (capacity BETWEEN 1 AND 20),
   description     text,
+  description_ky  text,
+  description_en  text,
   price_per_night integer  NOT NULL CHECK (price_per_night >= 0),
   is_active       boolean  NOT NULL DEFAULT true,
   CONSTRAINT rooms_hotel_number_key UNIQUE (hotel_id, number)
@@ -781,7 +792,19 @@ CREATE INDEX room_closures_room_idx   ON room_closures (room_id);
 
 ### 8.9 Миграции и работа со схемой
 
-Схема создаётся и меняется только SQL-файлами в `server/migrations` (`node-pg-migrate`): `npm run db:migrate` применяет новые файлы по порядку. Вручную в рабочей базе схему не меняют. Тестовые данные лежат отдельно в `server/scripts/seed.ts`.
+Схема создаётся и меняется только SQL-файлами в `server/migrations` (`node-pg-migrate`): `npm run db:migrate` применяет новые файлы по порядку. Вручную в рабочей базе схему не меняют. Тестовые данные лежат отдельно в `server/src/seed.ts` и `seed-data.ts`.
+
+### 8.9 Тексты на трёх языках (добавлено 29.11.2026)
+
+Сайт работает на русском (`ru`), кыргызском (`ky`) и английском (`en`) языках.
+
+- Русский текст хранится в основных колонках и обязателен там, где был обязателен.
+- Переводы лежат в необязательных колонках с суффиксами `_ky` и `_en`: у отеля — название, адрес, краткое и полное описание, у номера — описание. Ограничения длины те же.
+- Если перевода нет (`NULL`), отдаётся русский текст: `COALESCE(name_ky, name)`. Пустую строку вместо перевода приложение сохраняет как `NULL`.
+- API каталога принимает необязательный параметр `lang` (`ru` по умолчанию, `ky`, `en`) и возвращает прежние поля (`name`, `description`…) уже на нужном языке.
+- Менеджер обязан заполнить только русский текст.
+- Город хранится по-русски: по нему ищут, а подписи переводит интерфейс. Удобства хранятся кодами, их подписи тоже в интерфейсе.
+- Тип номера, отзывы гостей и причина закрытия номера не переводятся.
 
 ---
 
@@ -859,6 +882,7 @@ CREATE INDEX room_closures_room_idx   ON room_closures (room_id);
 | checkIn, checkOut | ✅ | Даты проживания |
 | guests | ✅ | Число гостей ≥ 1 |
 | sort | | `price` (по умолчанию) или `rating` — необязательная сортировка из ТЗ |
+| lang | | `ru` (по умолчанию), `ky` или `en` — язык текстов (раздел 8.9). Так же для страницы отеля и номеров |
 
 ```json
 {
@@ -1676,7 +1700,7 @@ npm install
 npm run dev                 # http://localhost:5173
 ```
 
-Команды `db:migrate` и `db:seed` — обёртки над `node-pg-migrate up` и `scripts/seed.ts`.
+Команды `db:migrate` и `db:seed` — обёртки над `node-pg-migrate up` и `src/seed-cli.ts`.
 
 ### 18.6 Git и GitHub
 

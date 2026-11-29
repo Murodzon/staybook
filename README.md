@@ -4,11 +4,21 @@
 
 ## Запуск всего проекта через Docker (PowerShell)
 
-Нужен только запущенный Docker Desktop. Из папки проекта:
+Нужен только запущенный Docker Desktop. Из папки проекта.
+
+Один раз перед первым запуском создайте файл настроек и впишите в нём `SEED_PASSWORD` (пароль тестовых аккаунтов, не короче 8 знаков). Если файл `.env` уже есть, не копируйте поверх него.
+
+```powershell
+copy .env.example .env
+```
+
+Запуск:
 
 ```powershell
 docker compose up -d --build --wait
 ```
+
+При запуске сами применяются миграции и в пустую базу добавляются тестовые данные: аккаунты `manager@staybook.test`, `manager2@staybook.test`, `guest@staybook.test`, `guest2@staybook.test` (вход на сайте появится на этапе 2).
 
 Сайт: http://localhost:3000. После изменений в коде выполните эту команду ещё раз.
 
@@ -30,7 +40,9 @@ docker compose stop app
 docker compose up -d --wait db
 cd server
 npm install
-copy .env.example .env   # задать свой JWT_SECRET
+copy .env.example .env   # задать JWT_SECRET и SEED_PASSWORD; готовый .env не заменять
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
@@ -50,6 +62,8 @@ npm run dev
 
 ## Проверки
 
+В папках `server` и `client`. Тесты backend требуют запущенной базы и пересоздают отдельную базу `staybook_test`.
+
 ```powershell
 npm run typecheck
 npm test
@@ -57,7 +71,7 @@ npm test
 
 ## Этапы (раздел 22.6)
 
-- [ ] 1. Основа: структура и подключение к БД (готово), миграции, seed
+- [x] 1. Основа: структура, подключение к БД, миграции, seed
 - [ ] 2. Учётные записи
 - [ ] 3. Каталог
 - [ ] 4. Бронирование
