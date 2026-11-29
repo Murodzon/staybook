@@ -1,20 +1,115 @@
-import { Link, useSearchParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { Icon } from '../components/Icon';
+import { Landscape } from '../components/Landscape';
 import { Notice } from '../components/Notice';
+import { RatingBadge } from '../components/RatingBadge';
+import { RoomCard } from '../components/RoomCard';
+import { CITIES } from '../lib/cities';
+import { nightsBetween } from '../lib/dates';
+import { findHotel, findRooms, type Amenity } from '../lib/hotels';
+import { formatDate, type TextKey } from '../lib/i18n';
 import { usePreferences } from '../lib/preferences';
+import { makeSearchSchema } from '../lib/searchSchema';
 
-// Заглушка: содержимое страницы отеля — шаг F.3.
+const AMENITY_LABELS: Record<Amenity, TextKey> = {
+  wifi: 'amenityWifi',
+  parking: 'amenityParking',
+  breakfast: 'amenityBreakfast',
+};
+
+const panel = 'rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-[#101c1b]';
+
 export function HotelPage() {
+  const { hotelId } = useParams();
   const [params] = useSearchParams();
-  const { t } = usePreferences();
+  const { t, lang } = usePreferences();
+  const hotel = findHotel(Number(hotelId), lang);
+
+  if (!hotel) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <Link to="/" className="inline-flex min-h-11 items-center gap-2 font-bold text-brand-700 hover:underline dark:text-teal-300">
+          <Icon name="arrowLeft" />
+          {t('newSearch')}
+        </Link>
+        <Notice title={t('hotelNotFoundTitle')} text={t('hotelNotFoundText')} />
+      </div>
+    );
+  }
+
+  // Город берётся из отеля: по дизайну в адресе страницы отеля только даты и число гостей.
+  const search = makeSearchSchema().safeParse({ ...Object.fromEntries(params), city: hotel.city });
+  const nights = search.success ? nightsBetween(search.data.checkIn, search.data.checkOut) : 0;
+  const rooms = search.success ? findRooms(hotel.id, search.data.guests, nights) : [];
+  const cityLabel = CITIES.find((item) => item.value === hotel.city)?.label;
+  const cityName = cityLabel ? t(cityLabel) : hotel.city;
+  const backParams = new URLSearchParams(params);
+  backParams.set('city', hotel.city);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <Link to={`/hotels?${params}`} className="inline-flex min-h-11 items-center gap-2 font-bold text-brand-700 hover:underline dark:text-teal-300">
+      <Link
+        to={search.success ? `/hotels?${backParams}` : '/'}
+        className="inline-flex min-h-11 items-center gap-2 font-bold text-brand-700 hover:underline dark:text-teal-300"
+      >
         <Icon name="arrowLeft" />
-        {t('backToResults')}
+        {t(search.success ? 'backToResults' : 'newSearch')}
       </Link>
-      <Notice title={t('hotelSoonTitle')} text={t('soonText')} />
+
+      <div className="land-hero relative mt-3 h-44 overflow-hidden rounded-3xl bg-gradient-to-b from-brand-700 to-brand-600 sm:h-64 dark:from-[#0a2524] dark:to-[#123c39]">
+        <Landscape className="absolute inset-0 h-full" />
+      </div>
+
+      <section className={`mt-4 ${panel}`}>
+        <h1 className="text-3xl font-extrabold tracking-tight break-words">{hotel.name}</h1>
+        <p className="mt-2 flex items-start gap-1.5 font-semibold text-brand-700 dark:text-teal-300">
+          <Icon name="pin" className="mt-0.5 size-5" />
+          {cityName}, {hotel.address}
+        </p>
+        <div className="mt-3">
+          <RatingBadge avgRating={hotel.avgRating} reviewsCount={hotel.reviewsCount} />
+        </div>
+        <h2 className="mt-6 text-lg font-extrabold">{t('aboutHotel')}</h2>
+        <p className="mt-1 max-w-3xl text-slate-600 dark:text-slate-300">{hotel.description}</p>
+        <h2 className="mt-5 text-lg font-extrabold">{t('amenitiesTitle')}</h2>
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {hotel.amenities.map((amenity) => (
+            <li key={amenity} className="rounded-full bg-brand-50 px-4 py-2 text-sm font-bold text-brand-700 dark:bg-white/10 dark:text-teal-200">
+              {t(AMENITY_LABELS[amenity])}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-2xl font-extrabold tracking-tight">{t('roomsTitle')}</h2>
+        {!search.success ? (
+          // Текст ошибки из схемы — это ключ словаря.
+          <Notice title={t('badSearchTitle')} text={t(search.error.issues[0].message as TextKey)} />
+        ) : (
+          <>
+            <p className="mt-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
+              {formatDate(search.data.checkIn, lang)} — {formatDate(search.data.checkOut, lang)} · {t('guests')}: {search.data.guests}
+            </p>
+            {rooms.length === 0 ? (
+              <Notice title={t('noRoomsTitle')} text={t('noRoomsText')} />
+            ) : (
+              <>
+                <ul className="mt-4 space-y-3">
+                  {rooms.map((room) => (
+                    <li key={room.id}>
+                      <RoomCard room={room} nights={nights} />
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
+                  {t('demoNote')} {t('bookingSoon')}
+                </p>
+              </>
+            )}
+          </>
+        )}
+      </section>
     </div>
   );
 }

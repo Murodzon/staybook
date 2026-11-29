@@ -4,6 +4,7 @@ import type { HotelSummary } from '../lib/hotels';
 import { usePreferences } from '../lib/preferences';
 import { Icon } from './Icon';
 import { Landscape } from './Landscape';
+import { RatingBadge } from './RatingBadge';
 
 type Props = { hotel: HotelSummary; cityName: string; to: string };
 
@@ -24,21 +25,9 @@ export function HotelCard({ hotel, cityName, to }: Props) {
             {cityName}
           </p>
           <p className="mt-3 text-slate-600 dark:text-slate-300">{hotel.shortDescription}</p>
-          <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            {hotel.avgRating === null ? (
-              <span className="text-slate-500 dark:text-slate-400">{t('noReviews')}</span>
-            ) : (
-              <>
-                <span className="flex items-center gap-1 rounded-lg bg-brand-600 px-2 py-1 font-extrabold text-white">
-                  <Icon name="star" className="size-4" />
-                  {hotel.avgRating.toLocaleString(lang === 'en' ? 'en-GB' : 'ru-RU', { minimumFractionDigits: 1 })}
-                </span>
-                <span className="text-slate-500 dark:text-slate-400">
-                  {t('reviewsCount')}: {hotel.reviewsCount}
-                </span>
-              </>
-            )}
-          </p>
+          <div className="mt-3">
+            <RatingBadge avgRating={hotel.avgRating} reviewsCount={hotel.reviewsCount} />
+          </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-end justify-between gap-3 md:flex-col md:items-end md:justify-between md:text-right">
           <p>
