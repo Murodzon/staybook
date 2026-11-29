@@ -38,8 +38,19 @@ const ru = {
   safeText: 'Один номер нельзя продать двум гостям на одни и те же ночи.',
   newSearch: 'Новый поиск',
   hotels: 'Отели',
-  soonTitle: 'Список отелей ещё в разработке',
-  soonText: 'Он появится на следующем шаге.',
+  found: 'Найдено отелей',
+  demoNote: 'Пока это временные данные: цены и рейтинги для примера, занятость по датам не проверяется.',
+  perNight: 'за ночь',
+  priceFrom: 'от {price} сом',
+  reviewsCount: 'Отзывов',
+  noReviews: 'Пока нет отзывов',
+  details: 'Подробнее',
+  noHotelsTitle: 'Подходящих отелей нет',
+  noHotelsText: 'Попробуйте другой город или меньшее число гостей.',
+  badSearchTitle: 'Проверьте параметры поиска',
+  hotelSoonTitle: 'Страница отеля ещё в разработке',
+  soonText: 'Она появится на следующем шаге.',
+  backToResults: 'К списку отелей',
   notFound: 'Страница не найдена',
   goHome: 'На главную',
 };
@@ -85,8 +96,19 @@ const ky: Dictionary = {
   safeText: 'Бир бөлмө ошол эле түндөргө эки конокко сатылбайт.',
   newSearch: 'Жаңы издөө',
   hotels: 'Мейманканалар',
-  soonTitle: 'Мейманканалардын тизмеси даярдалууда',
+  found: 'Табылган мейманканалар',
+  demoNote: 'Азырынча бул убактылуу маалымат: баалар жана рейтингдер мисал үчүн, күндөр боюнча бош эмеси текшерилбейт.',
+  perNight: 'бир түнгө',
+  priceFrom: '{price} сомдон',
+  reviewsCount: 'Пикирлер',
+  noReviews: 'Азырынча пикир жок',
+  details: 'Кененирээк',
+  noHotelsTitle: 'Ылайыктуу мейманкана жок',
+  noHotelsText: 'Башка шаарды же азыраак конок санын тандап көрүңүз.',
+  badSearchTitle: 'Издөө параметрлерин текшериңиз',
+  hotelSoonTitle: 'Мейманкананын барагы даярдалууда',
   soonText: 'Ал кийинки кадамда пайда болот.',
+  backToResults: 'Мейманканалардын тизмесине',
   notFound: 'Барак табылган жок',
   goHome: 'Башкы бетке',
 };
@@ -128,8 +150,19 @@ const en: Dictionary = {
   safeText: 'A room cannot be sold to two guests for the same nights.',
   newSearch: 'New search',
   hotels: 'Hotels',
-  soonTitle: 'The hotel list is still in development',
+  found: 'Hotels found',
+  demoNote: 'This is sample data for now: prices and ratings are examples, and availability by date is not checked.',
+  perNight: 'per night',
+  priceFrom: 'from {price} KGS',
+  reviewsCount: 'Reviews',
+  noReviews: 'No reviews yet',
+  details: 'Details',
+  noHotelsTitle: 'No matching hotels',
+  noHotelsText: 'Try another city or fewer guests.',
+  badSearchTitle: 'Check your search',
+  hotelSoonTitle: 'The hotel page is still in development',
   soonText: 'It will appear in the next step.',
+  backToResults: 'Back to the hotel list',
   notFound: 'Page not found',
   goHome: 'Back to home',
 };
@@ -143,6 +176,10 @@ const KY_MONTHS = [
   'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
   'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь',
 ];
+
+// Цены целые, в сомах: «3 500» (ru, ky) и «3,500» (en).
+export const formatPrice = (price: number, lang: Lang): string =>
+  new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'ru-RU').format(price);
 
 // Для пустой или неверной даты из адреса — «—».
 export const formatDate = (date: string | null, lang: Lang): string => {

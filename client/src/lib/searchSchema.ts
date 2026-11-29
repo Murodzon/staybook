@@ -11,7 +11,7 @@ const date = z.iso.date(key('errDate'));
 export const makeSearchSchema = (today: string = todayInAppTz()) =>
   z
     .object({
-      city: z.string().trim().min(1, key('errCity')),
+      city: z.string(key('errCity')).trim().min(1, key('errCity')),
       checkIn: date,
       checkOut: date,
       guests: z.coerce

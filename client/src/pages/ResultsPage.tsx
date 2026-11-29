@@ -1,22 +1,29 @@
 import { Link, useSearchParams } from 'react-router';
+import { HotelCard } from '../components/HotelCard';
 import { Icon, type IconName } from '../components/Icon';
-import { CITIES } from '../lib/cities';
-import { formatDate } from '../lib/i18n';
+import { Notice } from '../components/Notice';
+import { findCity } from '../lib/cities';
+import { searchHotels } from '../lib/hotels';
+import { formatDate, type TextKey } from '../lib/i18n';
 import { usePreferences } from '../lib/preferences';
+import { makeSearchSchema } from '../lib/searchSchema';
 
 export function ResultsPage() {
   const [params] = useSearchParams();
   const { t, lang } = usePreferences();
-  const city = params.get('city');
-  const known = CITIES.find((item) => item.value === city);
-  const cityName = known ? t(known.label) : (city ?? '—');
+  const city = params.get('city') ?? '';
+  const known = findCity(city);
+  const cityName = known ? t(known.label) : city || '—';
+  // Адрес можно изменить руками или открыть старую ссылку, поэтому параметры проверяются снова.
+  const search = makeSearchSchema().safeParse(Object.fromEntries(params));
+  const hotels = search.success ? searchHotels(known?.value ?? search.data.city, search.data.guests, lang) : [];
   const chips: { icon: IconName; text: string }[] = [
     { icon: 'calendar', text: `${formatDate(params.get('checkIn'), lang)} — ${formatDate(params.get('checkOut'), lang)}` },
     { icon: 'users', text: `${t('guests')}: ${params.get('guests') ?? '—'}` },
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <Link to="/" className="inline-flex min-h-11 items-center gap-2 font-bold text-brand-700 hover:underline dark:text-teal-300">
         <Icon name="arrowLeft" />
         {t('newSearch')}
@@ -32,13 +39,26 @@ export function ResultsPage() {
           </li>
         ))}
       </ul>
-      <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-white/20 dark:bg-[#101c1b]">
-        <span className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-white/10 dark:text-teal-300">
-          <Icon name="search" className="size-7" />
-        </span>
-        <p className="text-lg font-extrabold">{t('soonTitle')}</p>
-        <p className="mt-1 text-slate-600 dark:text-slate-300">{t('soonText')}</p>
-      </div>
+
+      {!search.success ? (
+        // Текст ошибки из схемы — это ключ словаря.
+        <Notice title={t('badSearchTitle')} text={t(search.error.issues[0].message as TextKey)} />
+      ) : hotels.length === 0 ? (
+        <Notice title={t('noHotelsTitle')} text={t('noHotelsText')} />
+      ) : (
+        <>
+          <p className="mt-6 text-sm font-semibold text-slate-600 dark:text-slate-300">
+            {t('found')}: {hotels.length}. {t('demoNote')}
+          </p>
+          <ul className="mt-3 space-y-4">
+            {hotels.map((hotel) => (
+              <li key={hotel.id}>
+                <HotelCard hotel={hotel} cityName={cityName} to={`/hotels/${hotel.id}?${params}`} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }
