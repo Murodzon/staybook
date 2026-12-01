@@ -28,6 +28,11 @@ export function AccountNav() {
               {t('myBookings')}
             </NavLink>
           )}
+          {user.role === 'manager' && (
+            <NavLink to="/manage" className={item}>
+              {t('myHotels')}
+            </NavLink>
+          )}
           <NavLink to="/profile" className={`${item} max-w-40`}>
             <span className="truncate">{user.fullName}</span>
           </NavLink>

@@ -8,6 +8,10 @@ import { Layout } from './components/Layout';
 import { RequireAuth } from './components/RequireAuth';
 import { PreferencesProvider } from './lib/preferences';
 import { HotelPage } from './pages/HotelPage';
+import { ManageBookingsPage } from './pages/manage/ManageBookingsPage';
+import { ManageHotelPage } from './pages/manage/ManageHotelPage';
+import { ManageHotelsPage } from './pages/manage/ManageHotelsPage';
+import { ManageRoomPage } from './pages/manage/ManageRoomPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ResultsPage } from './pages/ResultsPage';
@@ -36,6 +40,13 @@ createRoot(document.getElementById('root')!).render(
             <Route path="checkout" element={<CheckoutPage />} />
             <Route path="bookings" element={<BookingsPage />} />
             <Route path="bookings/:bookingId" element={<BookingPage />} />
+          </Route>
+          <Route path="manage" element={<RequireAuth role="manager" />}>
+            <Route index element={<ManageHotelsPage />} />
+            <Route path="hotels/new" element={<ManageHotelPage />} />
+            <Route path="hotels/:hotelId" element={<ManageHotelPage />} />
+            <Route path="hotels/:hotelId/bookings" element={<ManageBookingsPage />} />
+            <Route path="rooms/:roomId" element={<ManageRoomPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

@@ -84,7 +84,7 @@ export type ErrorCode =
   | 'CLOSURE_OVERLAP';
 
 export class AppError extends Error {
-  constructor(public code: ErrorCode) {
+  constructor(public code: ErrorCode, public details?: string[]) {
     super(code);
   }
 }
