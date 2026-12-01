@@ -1,5 +1,6 @@
 import { auth } from './locales/auth';
 import { booking } from './locales/booking';
+import { reviews } from './locales/reviews';
 
 export const LANGUAGES = ['ru', 'ky', 'en'] as const;
 export type Lang = (typeof LANGUAGES)[number];
@@ -73,7 +74,7 @@ const ru = {
 
 // Тексты новых разделов лежат в папке locales, по файлу на раздел.
 type BaseKey = keyof typeof ru;
-export type TextKey = BaseKey | keyof typeof auth.ru | keyof typeof booking.ru;
+export type TextKey = BaseKey | keyof typeof auth.ru | keyof typeof booking.ru | keyof typeof reviews.ru;
 export type Dictionary = Record<TextKey, string>;
 
 // Тип Dictionary не даст забыть перевод: без любого ключа проверка типов не пройдёт.
@@ -212,9 +213,9 @@ const en: Record<BaseKey, string> = {
 };
 
 export const dictionaries: Record<Lang, Dictionary> = {
-  ru: { ...ru, ...auth.ru, ...booking.ru },
-  ky: { ...ky, ...auth.ky, ...booking.ky },
-  en: { ...en, ...auth.en, ...booking.en },
+  ru: { ...ru, ...auth.ru, ...booking.ru, ...reviews.ru },
+  ky: { ...ky, ...auth.ky, ...booking.ky, ...reviews.ky },
+  en: { ...en, ...auth.en, ...booking.en, ...reviews.en },
 };
 
 export const isLang = (value: unknown): value is Lang => LANGUAGES.includes(value as Lang);

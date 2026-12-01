@@ -3,10 +3,11 @@ import { Icon } from '../components/Icon';
 import { Landscape } from '../components/Landscape';
 import { Notice } from '../components/Notice';
 import { RatingBadge } from '../components/RatingBadge';
+import { ReviewList } from '../components/Reviews';
 import { RoomCard } from '../components/RoomCard';
 import { CITIES } from '../lib/cities';
 import { nightsBetween } from '../lib/dates';
-import { findHotel, findRooms } from '../lib/demo/catalog';
+import { findHotel, findRooms, hotelReviews } from '../lib/demo/catalog';
 import { currentUser, type Amenity } from '../lib/demo/model';
 import { useDemo } from '../lib/demo/store';
 import { formatDate, type TextKey } from '../lib/i18n';
@@ -126,6 +127,11 @@ export function HotelPage() {
             )}
           </>
         )}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-2xl font-extrabold tracking-tight">{t('reviewsTitle')}</h2>
+        <ReviewList items={hotelReviews(state, hotel.id)} formatDate={(date) => formatDate(date, lang)} />
       </section>
     </div>
   );

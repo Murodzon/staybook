@@ -4,10 +4,12 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
 import { PhaseBadge } from '../components/PhaseBadge';
+import { ReviewForm, Stars } from '../components/Reviews';
 import { backLink, dangerButton, errorBox, muted, narrowPage, panel, successBox, title } from '../components/ui';
 import { todayInAppTz } from '../lib/dates';
 import { bookingView, cancelBooking, ownBooking } from '../lib/demo/bookings';
 import { AppError, type ErrorCode } from '../lib/demo/model';
+import { createReview } from '../lib/demo/reviews';
 import { run, useDemo } from '../lib/demo/store';
 import { usePreferences } from '../lib/preferences';
 import { useFormat } from '../lib/useFormat';
@@ -21,6 +23,7 @@ export function BookingPage() {
   const [asking, setAsking] = useState(false);
   const [cancelled, setCancelled] = useState(false);
   const [failure, setFailure] = useState<ErrorCode>();
+  const [reviewed, setReviewed] = useState(false);
 
   const back = (
     <Link to="/bookings" className={backLink}><Icon name="arrowLeft" />{t('allBookings')}</Link>
@@ -45,6 +48,16 @@ export function BookingPage() {
     try {
       run((draft) => cancelBooking(draft, id, todayInAppTz()));
       setCancelled(true);
+    } catch (err) {
+      if (!(err instanceof AppError)) throw err;
+      setFailure(err.code);
+    }
+  };
+
+  const sendReview = (review: { rating: number; comment: string }) => {
+    try {
+      run((draft) => createReview(draft, id, review, todayInAppTz()));
+      setReviewed(true);
     } catch (err) {
       if (!(err instanceof AppError)) throw err;
       setFailure(err.code);
@@ -97,6 +110,20 @@ export function BookingPage() {
         )}
         {booking.phase === 'current' && <p className={`mt-5 text-sm ${muted}`}>{t('cannotCancel')}</p>}
       </div>
+      {reviewed && <p role="status" className={`mt-3 ${successBox}`}>{t('reviewSaved')}</p>}
+      {booking.canReview && (
+        <section className={`mt-4 ${panel}`}>
+          <h2 className="mb-3 text-xl font-extrabold">{t('leaveReview')}</h2>
+          <ReviewForm onSend={sendReview} />
+        </section>
+      )}
+      {booking.review && (
+        <section className={`mt-4 ${panel}`}>
+          <h2 className="mb-2 text-xl font-extrabold">{t('yourReview')}</h2>
+          <Stars rating={booking.review.rating} />
+          {booking.review.comment && <p className={`mt-2 break-words whitespace-pre-line ${muted}`}>{booking.review.comment}</p>}
+        </section>
+      )}
       {asking && (
         <ConfirmDialog
           title={t('cancelTitle')}
