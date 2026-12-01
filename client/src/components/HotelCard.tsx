@@ -2,21 +2,28 @@ import { Link } from 'react-router';
 import { formatPrice } from '../lib/i18n';
 import type { HotelSummary } from '../lib/demo/catalog';
 import { usePreferences } from '../lib/preferences';
+import { hotelPhotos } from '../lib/photos';
+import { HotelCover } from './HotelCover';
 import { Icon } from './Icon';
-import { Landscape } from './Landscape';
+import { PhotoLabel } from './PhotoLabel';
 import { RatingBadge } from './RatingBadge';
 
 type Props = { hotel: HotelSummary; cityName: string; to: string };
 
 export function HotelCard({ hotel, cityName, to }: Props) {
   const { t, lang } = usePreferences();
+  const [cover] = hotelPhotos(hotel.id);
 
   return (
     <article className="grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:shadow-lg sm:grid-cols-[15rem_1fr] dark:border-white/10 dark:bg-[#101c1b]">
-      {/* Фотографий отелей в проекте пока нет, поэтому здесь рисунок. */}
-      <div className="land-hero relative h-36 overflow-hidden bg-gradient-to-b from-brand-700 to-brand-600 sm:h-full sm:min-h-48 dark:from-[#0a2524] dark:to-[#123c39]">
-        <Landscape className="absolute inset-0 h-full" />
-      </div>
+      {cover ? (
+        <div className="relative h-44 sm:h-full sm:min-h-48">
+          <img src={cover} alt="" width={1200} height={800} loading="lazy" className="absolute inset-0 size-full object-cover" />
+          <PhotoLabel />
+        </div>
+      ) : (
+        <HotelCover className="h-36 sm:h-full sm:min-h-48" />
+      )}
       <div className="flex min-w-0 flex-col gap-4 p-5 md:flex-row md:justify-between">
         <div className="min-w-0">
           <h2 className="text-xl font-extrabold break-words">{hotel.name}</h2>

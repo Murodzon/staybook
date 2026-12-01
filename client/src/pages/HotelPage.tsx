@@ -1,6 +1,7 @@
 import { Link, useParams, useSearchParams } from 'react-router';
+import { Gallery } from '../components/Gallery';
+import { HotelCover } from '../components/HotelCover';
 import { Icon } from '../components/Icon';
-import { Landscape } from '../components/Landscape';
 import { Notice } from '../components/Notice';
 import { RatingBadge } from '../components/RatingBadge';
 import { ReviewList } from '../components/Reviews';
@@ -11,6 +12,7 @@ import { findHotel, findRooms, hotelReviews } from '../lib/demo/catalog';
 import { currentUser, type Amenity } from '../lib/demo/model';
 import { useDemo } from '../lib/demo/store';
 import { formatDate, type TextKey } from '../lib/i18n';
+import { hotelPhotos } from '../lib/photos';
 import { usePreferences } from '../lib/preferences';
 import { makeSearchSchema } from '../lib/searchSchema';
 
@@ -49,6 +51,7 @@ export function HotelPage() {
   const cityLabel = CITIES.find((item) => item.value === hotel.city)?.label;
   const cityName = cityLabel ? t(cityLabel) : hotel.city;
   const backParams = new URLSearchParams(params);
+  const photos = hotelPhotos(hotel.id);
   backParams.set('city', hotel.city);
 
   return (
@@ -61,9 +64,11 @@ export function HotelPage() {
         {t(search.success ? 'backToResults' : 'newSearch')}
       </Link>
 
-      <div className="land-hero relative mt-3 h-44 overflow-hidden rounded-3xl bg-gradient-to-b from-brand-700 to-brand-600 sm:h-64 dark:from-[#0a2524] dark:to-[#123c39]">
-        <Landscape className="absolute inset-0 h-full" />
-      </div>
+      {photos.length > 0 ? (
+        <Gallery key={hotel.id} photos={photos} hotelName={hotel.name} />
+      ) : (
+        <HotelCover className="mt-3 h-44 rounded-3xl sm:h-64" />
+      )}
 
       <section className={`mt-4 ${panel}`}>
         <h1 className="text-3xl font-extrabold tracking-tight break-words">{hotel.name}</h1>
