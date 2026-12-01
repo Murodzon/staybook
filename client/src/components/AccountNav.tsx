@@ -1,0 +1,44 @@
+import { NavLink, useLocation, useNavigate } from 'react-router';
+import { signOut } from '../lib/demo/auth';
+import { currentUser } from '../lib/demo/model';
+import { run, useDemo } from '../lib/demo/store';
+import { usePreferences } from '../lib/preferences';
+
+const item =
+  'inline-flex min-h-11 cursor-pointer items-center rounded-xl px-3 text-sm font-bold text-white/85 hover:bg-white/10 hover:text-white aria-[current=page]:bg-white/15 aria-[current=page]:text-white';
+
+export function AccountNav() {
+  const user = currentUser(useDemo());
+  const { t } = usePreferences();
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  const isAuthPage = pathname === '/signin' || pathname === '/signup';
+  const next = isAuthPage || pathname === '/' ? '' : `?next=${encodeURIComponent(pathname + search)}`;
+
+  return (
+    <nav aria-label={t('mainNav')} className="flex flex-wrap items-center gap-1">
+      {!user ? (
+        <NavLink to={`/signin${next}`} className={item}>
+          {t('signIn')}
+        </NavLink>
+      ) : (
+        <>
+          <NavLink to="/profile" className={`${item} max-w-40`}>
+            <span className="truncate">{user.fullName}</span>
+          </NavLink>
+          <button
+            type="button"
+            className={item}
+            onClick={() => {
+              // Сначала переход, потом выход: иначе защищённая страница отправит на форму входа.
+              navigate('/');
+              run(signOut);
+            }}
+          >
+            {t('signOut')}
+          </button>
+        </>
+      )}
+    </nav>
+  );
+}

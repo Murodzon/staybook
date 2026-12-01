@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation } from 'react-router';
 import { usePreferences } from '../lib/preferences';
+import { AccountNav } from './AccountNav';
 import { HeaderControls } from './HeaderControls';
 import { Landscape } from './Landscape';
 
@@ -16,7 +17,10 @@ export function Layout() {
             </span>
             StayBook
           </Link>
-          <HeaderControls />
+          <div className="flex flex-wrap items-center gap-2">
+            <AccountNav />
+            <HeaderControls />
+          </div>
         </div>
       </header>
       <main className="flex-1">
