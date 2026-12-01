@@ -1,6 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
+import { BookingPage } from './pages/BookingPage';
+import { BookingsPage } from './pages/BookingsPage';
+import { CheckoutPage } from './pages/CheckoutPage';
 import { Layout } from './components/Layout';
 import { RequireAuth } from './components/RequireAuth';
 import { PreferencesProvider } from './lib/preferences';
@@ -28,6 +31,11 @@ createRoot(document.getElementById('root')!).render(
           <Route path="signup" element={<SignUpPage />} />
           <Route element={<RequireAuth />}>
             <Route path="profile" element={<ProfilePage />} />
+          </Route>
+          <Route element={<RequireAuth role="guest" />}>
+            <Route path="checkout" element={<CheckoutPage />} />
+            <Route path="bookings" element={<BookingsPage />} />
+            <Route path="bookings/:bookingId" element={<BookingPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

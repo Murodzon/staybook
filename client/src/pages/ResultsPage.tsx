@@ -3,20 +3,25 @@ import { HotelCard } from '../components/HotelCard';
 import { Icon, type IconName } from '../components/Icon';
 import { Notice } from '../components/Notice';
 import { findCity } from '../lib/cities';
-import { searchHotels } from '../lib/hotels';
+import { searchHotels, type SortOrder } from '../lib/demo/catalog';
+import { useDemo } from '../lib/demo/store';
 import { formatDate, type TextKey } from '../lib/i18n';
 import { usePreferences } from '../lib/preferences';
 import { makeSearchSchema } from '../lib/searchSchema';
 
 export function ResultsPage() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const state = useDemo();
+  const sort: SortOrder = params.get('sort') === 'rating' ? 'rating' : 'price';
   const { t, lang } = usePreferences();
   const city = params.get('city') ?? '';
   const known = findCity(city);
   const cityName = known ? t(known.label) : city || '—';
   // Адрес можно изменить руками или открыть старую ссылку, поэтому параметры проверяются снова.
   const search = makeSearchSchema().safeParse(Object.fromEntries(params));
-  const hotels = search.success ? searchHotels(known?.value ?? search.data.city, search.data.guests, lang) : [];
+  const hotels = search.success
+    ? searchHotels(state, known?.value ?? search.data.city, search.data, lang, sort)
+    : [];
   const chips: { icon: IconName; text: string }[] = [
     { icon: 'calendar', text: `${formatDate(params.get('checkIn'), lang)} — ${formatDate(params.get('checkOut'), lang)}` },
     { icon: 'users', text: `${t('guests')}: ${params.get('guests') ?? '—'}` },
@@ -44,12 +49,29 @@ export function ResultsPage() {
         // Текст ошибки из схемы — это ключ словаря.
         <Notice title={t('badSearchTitle')} text={t(search.error.issues[0].message as TextKey)} />
       ) : hotels.length === 0 ? (
-        <Notice title={t('noHotelsTitle')} text={t('noHotelsText')} />
+        <Notice title={t('noHotelsTitle')} text={t('noHotelsForDates')} />
       ) : (
         <>
-          <p className="mt-6 text-sm font-semibold text-slate-600 dark:text-slate-300">
-            {t('found')}: {hotels.length}. {t('demoNote')}
-          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+              {t('found')}: {hotels.length}
+            </p>
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              {t('sortBy')}
+              <select
+                value={sort}
+                onChange={(event) => {
+                  const next = new URLSearchParams(params);
+                  next.set('sort', event.target.value);
+                  setParams(next, { replace: true });
+                }}
+                className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 dark:border-white/20 dark:bg-[#101c1b]"
+              >
+                <option value="price">{t('sortPrice')}</option>
+                <option value="rating">{t('sortRating')}</option>
+              </select>
+            </label>
+          </div>
           <ul className="mt-3 space-y-4">
             {hotels.map((hotel) => (
               <li key={hotel.id}>
@@ -57,6 +79,7 @@ export function ResultsPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{t('demoDataNote')}</p>
         </>
       )}
     </div>

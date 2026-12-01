@@ -6,7 +6,9 @@ import { RatingBadge } from '../components/RatingBadge';
 import { RoomCard } from '../components/RoomCard';
 import { CITIES } from '../lib/cities';
 import { nightsBetween } from '../lib/dates';
-import { findHotel, findRooms, type Amenity } from '../lib/hotels';
+import { findHotel, findRooms } from '../lib/demo/catalog';
+import { currentUser, type Amenity } from '../lib/demo/model';
+import { useDemo } from '../lib/demo/store';
 import { formatDate, type TextKey } from '../lib/i18n';
 import { usePreferences } from '../lib/preferences';
 import { makeSearchSchema } from '../lib/searchSchema';
@@ -23,7 +25,9 @@ export function HotelPage() {
   const { hotelId } = useParams();
   const [params] = useSearchParams();
   const { t, lang } = usePreferences();
-  const hotel = findHotel(Number(hotelId), lang);
+  const state = useDemo();
+  const hotel = findHotel(state, Number(hotelId), lang);
+  const isManager = currentUser(state)?.role === 'manager';
 
   if (!hotel) {
     return (
@@ -40,7 +44,7 @@ export function HotelPage() {
   // Город берётся из отеля: по дизайну в адресе страницы отеля только даты и число гостей.
   const search = makeSearchSchema().safeParse({ ...Object.fromEntries(params), city: hotel.city });
   const nights = search.success ? nightsBetween(search.data.checkIn, search.data.checkOut) : 0;
-  const rooms = search.success ? findRooms(hotel.id, search.data.guests, nights) : [];
+  const rooms = search.success ? findRooms(state, hotel.id, search.data) : [];
   const cityLabel = CITIES.find((item) => item.value === hotel.city)?.label;
   const cityName = cityLabel ? t(cityLabel) : hotel.city;
   const backParams = new URLSearchParams(params);
@@ -92,18 +96,31 @@ export function HotelPage() {
               {formatDate(search.data.checkIn, lang)} — {formatDate(search.data.checkOut, lang)} · {t('guests')}: {search.data.guests}
             </p>
             {rooms.length === 0 ? (
-              <Notice title={t('noRoomsTitle')} text={t('noRoomsText')} />
+              <Notice title={t('noRoomsTitle')} text={t('noRoomsForDates')} />
             ) : (
               <>
                 <ul className="mt-4 space-y-3">
                   {rooms.map((room) => (
                     <li key={room.id}>
-                      <RoomCard room={room} nights={nights} />
+                      <RoomCard
+                        room={room}
+                        nights={nights}
+                        checkoutUrl={
+                          isManager
+                            ? undefined
+                            : `/checkout?${new URLSearchParams({
+                                roomId: String(room.id),
+                                checkIn: search.data.checkIn,
+                                checkOut: search.data.checkOut,
+                                guests: String(search.data.guests),
+                              })}`
+                        }
+                      />
                     </li>
                   ))}
                 </ul>
                 <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
-                  {t('demoNote')} {t('bookingSoon')}
+                  {t(isManager ? 'guestOnly' : 'demoDataNote')}
                 </p>
               </>
             )}

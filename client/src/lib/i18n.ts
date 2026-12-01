@@ -1,4 +1,5 @@
 import { auth } from './locales/auth';
+import { booking } from './locales/booking';
 
 export const LANGUAGES = ['ru', 'ky', 'en'] as const;
 export type Lang = (typeof LANGUAGES)[number];
@@ -41,7 +42,6 @@ const ru = {
   newSearch: 'Новый поиск',
   hotels: 'Отели',
   found: 'Найдено отелей',
-  demoNote: 'Пока это временные данные: цены и рейтинги для примера, занятость по датам не проверяется.',
   perNight: 'за ночь',
   priceFrom: 'от {price} сом',
   reviewsCount: 'Отзывов',
@@ -61,19 +61,19 @@ const ru = {
   capacity: 'Гостей: до {count}',
   nights: 'Ночей',
   priceSom: '{price} сом',
+  roomsTitleShort: 'Номер',
   totalForStay: 'Итого за проживание',
   noRoomsTitle: 'Нет подходящих номеров',
   noRoomsText: 'Ни один номер не вмещает столько гостей.',
   hotelNotFoundTitle: 'Отель не найден',
   hotelNotFoundText: 'Проверьте ссылку или начните новый поиск.',
-  bookingSoon: 'Бронирование появится на следующих этапах.',
   notFound: 'Страница не найдена',
   goHome: 'На главную',
 };
 
 // Тексты новых разделов лежат в папке locales, по файлу на раздел.
 type BaseKey = keyof typeof ru;
-export type TextKey = BaseKey | keyof typeof auth.ru;
+export type TextKey = BaseKey | keyof typeof auth.ru | keyof typeof booking.ru;
 export type Dictionary = Record<TextKey, string>;
 
 // Тип Dictionary не даст забыть перевод: без любого ключа проверка типов не пройдёт.
@@ -115,7 +115,6 @@ const ky: Record<BaseKey, string> = {
   newSearch: 'Жаңы издөө',
   hotels: 'Мейманканалар',
   found: 'Табылган мейманканалар',
-  demoNote: 'Азырынча бул убактылуу маалымат: баалар жана рейтингдер мисал үчүн, күндөр боюнча бош эмеси текшерилбейт.',
   perNight: 'бир түнгө',
   priceFrom: '{price} сомдон',
   reviewsCount: 'Пикирлер',
@@ -135,12 +134,12 @@ const ky: Record<BaseKey, string> = {
   capacity: 'Конок саны: {count} чейин',
   nights: 'Түн саны',
   priceSom: '{price} сом',
+  roomsTitleShort: 'Бөлмө',
   totalForStay: 'Жашоо үчүн жалпы сумма',
   noRoomsTitle: 'Ылайыктуу бөлмө жок',
   noRoomsText: 'Эч бир бөлмөгө мынча конок батпайт.',
   hotelNotFoundTitle: 'Мейманкана табылган жок',
   hotelNotFoundText: 'Шилтемени текшериңиз же жаңы издөө баштаңыз.',
-  bookingSoon: 'Брондоо кийинки этаптарда пайда болот.',
   notFound: 'Барак табылган жок',
   goHome: 'Башкы бетке',
 };
@@ -183,7 +182,6 @@ const en: Record<BaseKey, string> = {
   newSearch: 'New search',
   hotels: 'Hotels',
   found: 'Hotels found',
-  demoNote: 'This is sample data for now: prices and ratings are examples, and availability by date is not checked.',
   perNight: 'per night',
   priceFrom: 'from {price} KGS',
   reviewsCount: 'Reviews',
@@ -203,20 +201,20 @@ const en: Record<BaseKey, string> = {
   capacity: 'Up to {count} guests',
   nights: 'Nights',
   priceSom: '{price} KGS',
+  roomsTitleShort: 'Room',
   totalForStay: 'Total for your stay',
   noRoomsTitle: 'No suitable rooms',
   noRoomsText: 'No room holds that many guests.',
   hotelNotFoundTitle: 'Hotel not found',
   hotelNotFoundText: 'Check the link or start a new search.',
-  bookingSoon: 'Booking will be added in later stages.',
   notFound: 'Page not found',
   goHome: 'Back to home',
 };
 
 export const dictionaries: Record<Lang, Dictionary> = {
-  ru: { ...ru, ...auth.ru },
-  ky: { ...ky, ...auth.ky },
-  en: { ...en, ...auth.en },
+  ru: { ...ru, ...auth.ru, ...booking.ru },
+  ky: { ...ky, ...auth.ky, ...booking.ky },
+  en: { ...en, ...auth.en, ...booking.en },
 };
 
 export const isLang = (value: unknown): value is Lang => LANGUAGES.includes(value as Lang);

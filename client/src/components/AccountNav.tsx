@@ -23,6 +23,11 @@ export function AccountNav() {
         </NavLink>
       ) : (
         <>
+          {user.role === 'guest' && (
+            <NavLink to="/bookings" className={item}>
+              {t('myBookings')}
+            </NavLink>
+          )}
           <NavLink to="/profile" className={`${item} max-w-40`}>
             <span className="truncate">{user.fullName}</span>
           </NavLink>
