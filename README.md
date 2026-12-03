@@ -60,6 +60,20 @@ npm run dev
 
 Сайт: http://localhost:5180. План разработки: [PLAN.md](PLAN.md).
 
+## API каталога
+
+Открыт всем, вход не нужен. Необязательный параметр `lang`: `ru` (по умолчанию), `ky`, `en`.
+
+| Запрос | Что возвращает |
+| --- | --- |
+| `GET /api/hotels?city=&checkIn=&checkOut=&guests=&sort=price|rating` | Отели со свободным подходящим номером, цена «от», рейтинг |
+| `GET /api/hotels/:id` | Отель, удобства, номера, первые 5 отзывов |
+| `GET /api/hotels/:id/rooms?checkIn=&checkOut=&guests=` | Свободные номера и итог за период (`includeUnavailable=true` — все с причиной) |
+| `GET /api/hotels/:id/reviews?page=&pageSize=` | Отзывы постранично |
+| `GET /api/rooms/:id/quote?checkIn=&checkOut=&guests=` | Ночи, цена за ночь, итог, доступность |
+
+Ошибки приходят в виде `{ "code", "message" }` (коды — раздел 13.2 дизайна).
+
 ## Демо-режим сайта
 
 Все экраны сайта готовы, но пока работают без backend: данные хранятся в браузере (localStorage). Правила бронирования повторяют дизайн, настоящую защиту должны обеспечить сервер и база.

@@ -5,6 +5,9 @@ import { pino } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { config } from './config.js';
 import { pool } from './db.js';
+import { errorHandler } from './http/errors.js';
+import { AppError } from './lib/errors.js';
+import { hotelRoutes, roomRoutes } from './modules/catalog/catalog.routes.js';
 import { serveClient } from './static.js';
 
 export const logger = pino({
@@ -28,9 +31,12 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
-app.use('/api', (_req, res) => {
-  res.status(404).json({ code: 'NOT_FOUND', message: 'Не найдено' });
-});
+app.use('/api/hotels', hotelRoutes);
+app.use('/api/rooms', roomRoutes);
+
+app.use('/api', (_req, _res, next) => next(new AppError('NOT_FOUND')));
 
 // Собранный сайт лежит в папке public рядом с dist (см. Dockerfile). Подключается после /api.
 serveClient(app, fileURLToPath(new URL('../public', import.meta.url)));
+
+app.use(errorHandler); // последним

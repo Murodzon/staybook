@@ -1,17 +1,10 @@
-// Проверки схемы на настоящем PostgreSQL. Работают только с отдельной базой staybook_test:
-// перед тестами она пересоздаётся.
-import { fileURLToPath } from 'node:url';
+// Проверки схемы на настоящем PostgreSQL, в отдельной базе staybook_test.
 import bcrypt from 'bcrypt';
-import { runner } from 'node-pg-migrate';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { newReference } from '../src/reference.js';
 import { seed } from '../src/seed.js';
-
-const TEST_DB = 'staybook_test';
-const adminUrl = new URL(process.env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5436/staybook');
-const testUrl = new URL(adminUrl);
-testUrl.pathname = `/${TEST_DB}`;
+import { createTestDatabase } from './helpers/testDb.js';
 
 const PASSWORD = 'test-only-password';
 const TODAY = '2030-06-15';
@@ -33,20 +26,7 @@ const inTransaction = async <T>(fn: (client: pg.PoolClient) => Promise<T>) => {
 };
 
 beforeAll(async () => {
-  const admin = new pg.Client({ connectionString: adminUrl.href });
-  await admin.connect();
-  await admin.query(`DROP DATABASE IF EXISTS ${TEST_DB} WITH (FORCE)`);
-  await admin.query(`CREATE DATABASE ${TEST_DB}`);
-  await admin.end();
-
-  await runner({
-    databaseUrl: testUrl.href,
-    dir: fileURLToPath(new URL('../migrations', import.meta.url)),
-    direction: 'up',
-    migrationsTable: 'pgmigrations',
-    log: () => {},
-  });
-  pool = new pg.Pool({ connectionString: testUrl.href });
+  pool = new pg.Pool({ connectionString: await createTestDatabase('staybook_test') });
 }, 60_000);
 
 afterAll(() => pool?.end());

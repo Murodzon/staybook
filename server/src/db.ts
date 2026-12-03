@@ -1,6 +1,9 @@
 import pg from 'pg';
 import { config } from './config.js';
 
+// bigint (идентификаторы, count) — обычным числом: значения в проекте далеко от предела.
+pg.types.setTypeParser(pg.types.builtins.INT8, Number);
+
 export const pool = new pg.Pool({
   connectionString: config.databaseUrl,
   connectionTimeoutMillis: 3000,
