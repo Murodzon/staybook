@@ -1,11 +1,15 @@
 import { Link } from 'react-router';
-import type { Room } from '../lib/demo/model';
+import type { RoomOffer } from '../lib/api/catalog';
 import { usePreferences } from '../lib/preferences';
 import { useFormat } from '../lib/useFormat';
 import { Icon } from './Icon';
 import { primaryButton } from './ui';
 
-type Props = { room: Room & { totalPrice: number }; nights: number; checkoutUrl?: string };
+type Props = {
+  room: Pick<RoomOffer, 'number' | 'roomType' | 'capacity' | 'pricePerNight' | 'totalPrice'>;
+  nights: number;
+  checkoutUrl?: string;
+};
 
 export function RoomCard({ room, nights, checkoutUrl }: Props) {
   const { t } = usePreferences();

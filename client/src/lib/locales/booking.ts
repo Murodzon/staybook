@@ -1,4 +1,9 @@
 const ru = {
+  loading: 'Загрузка…',
+  apiErrorTitle: 'Не удалось загрузить',
+  err_NETWORK: 'Сервер недоступен. Проверьте, что backend запущен, и обновите страницу.',
+  err_INTERNAL: 'Ошибка на сервере. Попробуйте позже.',
+  catalogApiNote: 'Отели и номера — из базы данных. Брони пока в демо-режиме: хранятся только в этом браузере, оплата не берётся.',
   choose: 'Выбрать',
   noRoomsForDates: 'На эти даты свободных номеров нет. Попробуйте изменить даты или число гостей.',
   noHotelsForDates: 'Попробуйте другие даты, другой город или меньшее число гостей.',
@@ -40,6 +45,11 @@ const ru = {
 };
 
 const ky: Record<keyof typeof ru, string> = {
+  loading: 'Жүктөлүүдө…',
+  apiErrorTitle: 'Жүктөө мүмкүн болгон жок',
+  err_NETWORK: 'Сервер жеткиликсиз. Backend иштеп жатканын текшерип, баракты жаңылаңыз.',
+  err_INTERNAL: 'Сервердеги ката. Кийинчерээк аракет кылыңыз.',
+  catalogApiNote: 'Мейманканалар жана бөлмөлөр маалымат базасынан. Брондор азырынча демо-режимде: ушул браузерде гана сакталат, акы алынбайт.',
   choose: 'Тандоо',
   noRoomsForDates: 'Бул күндөргө бош бөлмө жок. Күндөрдү же конок санын өзгөртүп көрүңүз.',
   noHotelsForDates: 'Башка күндөрдү, башка шаарды же азыраак конок санын тандап көрүңүз.',
@@ -81,6 +91,11 @@ const ky: Record<keyof typeof ru, string> = {
 };
 
 const en: Record<keyof typeof ru, string> = {
+  loading: 'Loading…',
+  apiErrorTitle: 'Could not load',
+  err_NETWORK: 'The server is unavailable. Check that the backend is running and reload the page.',
+  err_INTERNAL: 'Server error. Please try again later.',
+  catalogApiNote: 'Hotels and rooms come from the database. Bookings are still in demo mode: stored only in this browser, nothing is charged.',
   choose: 'Choose',
   noRoomsForDates: 'No rooms are free for these dates. Try other dates or fewer guests.',
   noHotelsForDates: 'Try other dates, another city or fewer guests.',

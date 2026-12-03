@@ -3,15 +3,14 @@ import { HotelCard } from '../components/HotelCard';
 import { Icon, type IconName } from '../components/Icon';
 import { Notice } from '../components/Notice';
 import { findCity } from '../lib/cities';
-import { searchHotels, type SortOrder } from '../lib/demo/catalog';
-import { useDemo } from '../lib/demo/store';
+import { ApiStatus } from '../components/ApiStatus';
+import { searchHotels, useApi, type SortOrder } from '../lib/api/catalog';
 import { formatDate, type TextKey } from '../lib/i18n';
 import { usePreferences } from '../lib/preferences';
 import { makeSearchSchema } from '../lib/searchSchema';
 
 export function ResultsPage() {
   const [params, setParams] = useSearchParams();
-  const state = useDemo();
   const sort: SortOrder = params.get('sort') === 'rating' ? 'rating' : 'price';
   const { t, lang } = usePreferences();
   const city = params.get('city') ?? '';
@@ -19,9 +18,12 @@ export function ResultsPage() {
   const cityName = known ? t(known.label) : city || '—';
   // Адрес можно изменить руками или открыть старую ссылку, поэтому параметры проверяются снова.
   const search = makeSearchSchema().safeParse(Object.fromEntries(params));
-  const hotels = search.success
-    ? searchHotels(state, known?.value ?? search.data.city, search.data, lang, sort)
-    : [];
+  const wanted = search.success ? { ...search.data, city: known?.value ?? search.data.city } : null;
+  const result = useApi(
+    wanted && ((signal) => searchHotels(wanted.city, wanted, lang, sort, signal)),
+    [wanted?.city, wanted?.checkIn, wanted?.checkOut, wanted?.guests, lang, sort],
+  );
+  const hotels = result.status === 'done' ? result.data : [];
   const chips: { icon: IconName; text: string }[] = [
     { icon: 'calendar', text: `${formatDate(params.get('checkIn'), lang)} — ${formatDate(params.get('checkOut'), lang)}` },
     { icon: 'users', text: `${t('guests')}: ${params.get('guests') ?? '—'}` },
@@ -48,6 +50,8 @@ export function ResultsPage() {
       {!search.success ? (
         // Текст ошибки из схемы — это ключ словаря.
         <Notice title={t('badSearchTitle')} text={t(search.error.issues[0].message as TextKey)} />
+      ) : result.status !== 'done' ? (
+        <ApiStatus result={result} />
       ) : hotels.length === 0 ? (
         <Notice title={t('noHotelsTitle')} text={t('noHotelsForDates')} />
       ) : (
@@ -79,7 +83,7 @@ export function ResultsPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{t('demoDataNote')}</p>
+          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{t('catalogApiNote')}</p>
         </>
       )}
     </div>

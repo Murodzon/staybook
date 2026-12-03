@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { formatPrice } from '../lib/i18n';
-import type { HotelSummary } from '../lib/demo/catalog';
+import type { HotelSummary } from '../lib/api/catalog';
 import { usePreferences } from '../lib/preferences';
 import { hotelPhotos } from '../lib/photos';
 import { HotelCover } from './HotelCover';

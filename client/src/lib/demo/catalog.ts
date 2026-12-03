@@ -20,18 +20,22 @@ export const overlaps = (aFrom: string, aTo: string, bFrom: string, bTo: string)
 
 export function unavailableReason(state: State, room: Room, stay: Stay): UnavailableReason | null {
   if (stay.guests > room.capacity) return 'CAPACITY';
-  const booked = state.bookings.some(
-    (booking) =>
-      booking.roomId === room.id &&
-      booking.status === 'confirmed' &&
-      overlaps(booking.checkIn, booking.checkOut, stay.checkIn, stay.checkOut),
-  );
-  if (booked) return 'BOOKED';
+  if (bookedInDemo(state, room.id, stay)) return 'BOOKED';
   const closed = state.closures.some(
     (closure) => closure.roomId === room.id && overlaps(closure.from, closure.to, stay.checkIn, stay.checkOut),
   );
   return closed ? 'CLOSED' : null;
 }
+
+// Сайт берёт номера из API, а брони пока живут в браузере: API о них не знает,
+// поэтому занятые в демо-режиме номера страница отеля убирает сама.
+export const bookedInDemo = (state: State, roomId: number, stay: Pick<Stay, 'checkIn' | 'checkOut'>) =>
+  state.bookings.some(
+    (booking) =>
+      booking.roomId === roomId &&
+      booking.status === 'confirmed' &&
+      overlaps(booking.checkIn, booking.checkOut, stay.checkIn, stay.checkOut),
+  );
 
 export function hotelReviews(state: State, hotelId: number) {
   return state.reviews

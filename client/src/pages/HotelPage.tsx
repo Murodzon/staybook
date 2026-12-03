@@ -8,7 +8,9 @@ import { ReviewList } from '../components/Reviews';
 import { RoomCard } from '../components/RoomCard';
 import { CITIES } from '../lib/cities';
 import { nightsBetween } from '../lib/dates';
-import { findHotel, findRooms, hotelReviews } from '../lib/demo/catalog';
+import { ApiStatus } from '../components/ApiStatus';
+import { ApiError, getHotel, getRooms, useApi, } from '../lib/api/catalog';
+import { bookedInDemo } from '../lib/demo/catalog';
 import { currentUser, type Amenity } from '../lib/demo/model';
 import { useDemo } from '../lib/demo/store';
 import { formatDate, type TextKey } from '../lib/i18n';
@@ -29,25 +31,45 @@ export function HotelPage() {
   const [params] = useSearchParams();
   const { t, lang } = usePreferences();
   const state = useDemo();
-  const hotel = findHotel(state, Number(hotelId), lang);
+  const id = Number(hotelId);
+  const hotelResult = useApi(
+    Number.isInteger(id) && id > 0 ? (signal) => getHotel(id, lang, signal) : () => Promise.reject(new ApiError('NOT_FOUND')),
+    [id, lang],
+  );
   const isManager = currentUser(state)?.role === 'manager';
+  const hotel = hotelResult.status === 'done' ? hotelResult.data : undefined;
+  // Город берётся из отеля: по дизайну в адресе страницы отеля только даты и число гостей.
+  const search = hotel ? makeSearchSchema().safeParse({ ...Object.fromEntries(params), city: hotel.city }) : undefined;
+  const stay = search?.success ? search.data : null;
+  const roomsResult = useApi(
+    hotel && stay ? (signal) => getRooms(hotel.id, stay, lang, signal) : null,
+    [hotel?.id, stay?.checkIn, stay?.checkOut, stay?.guests, lang],
+  );
 
-  if (!hotel) {
+  if (hotelResult.status === 'loading') {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <ApiStatus result={hotelResult} />
+      </div>
+    );
+  }
+
+  if (!hotel || !search) {
+    const failure = hotelResult.status === 'error' && hotelResult.code !== 'NOT_FOUND' ? hotelResult : null;
     return (
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <Link to="/" className="inline-flex min-h-11 items-center gap-2 font-bold text-brand-700 hover:underline dark:text-teal-300">
           <Icon name="arrowLeft" />
           {t('newSearch')}
         </Link>
-        <Notice title={t('hotelNotFoundTitle')} text={t('hotelNotFoundText')} />
+        {failure ? <ApiStatus result={failure} /> : <Notice title={t('hotelNotFoundTitle')} text={t('hotelNotFoundText')} />}
       </div>
     );
   }
 
-  // Город берётся из отеля: по дизайну в адресе страницы отеля только даты и число гостей.
-  const search = makeSearchSchema().safeParse({ ...Object.fromEntries(params), city: hotel.city });
   const nights = search.success ? nightsBetween(search.data.checkIn, search.data.checkOut) : 0;
-  const rooms = search.success ? findRooms(state, hotel.id, search.data) : [];
+  const rooms =
+    roomsResult.status === 'done' && stay ? roomsResult.data.filter((room) => !bookedInDemo(state, room.id, stay)) : [];
   const cityLabel = CITIES.find((item) => item.value === hotel.city)?.label;
   const cityName = cityLabel ? t(cityLabel) : hotel.city;
   const backParams = new URLSearchParams(params);
@@ -101,7 +123,9 @@ export function HotelPage() {
             <p className="mt-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
               {formatDate(search.data.checkIn, lang)} — {formatDate(search.data.checkOut, lang)} · {t('guests')}: {search.data.guests}
             </p>
-            {rooms.length === 0 ? (
+            {roomsResult.status !== 'done' ? (
+              <ApiStatus result={roomsResult} />
+            ) : rooms.length === 0 ? (
               <Notice title={t('noRoomsTitle')} text={t('noRoomsForDates')} />
             ) : (
               <>
@@ -126,7 +150,7 @@ export function HotelPage() {
                   ))}
                 </ul>
                 <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
-                  {t(isManager ? 'guestOnly' : 'demoDataNote')}
+                  {t(isManager ? 'guestOnly' : 'catalogApiNote')}
                 </p>
               </>
             )}
@@ -136,7 +160,7 @@ export function HotelPage() {
 
       <section className="mt-8">
         <h2 className="text-2xl font-extrabold tracking-tight">{t('reviewsTitle')}</h2>
-        <ReviewList items={hotelReviews(state, hotel.id)} formatDate={(date) => formatDate(date, lang)} />
+        <ReviewList items={hotel.reviews} formatDate={(date) => formatDate(date, lang)} />
       </section>
     </div>
   );
