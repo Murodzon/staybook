@@ -1,20 +1,19 @@
 import { Link, useSearchParams } from 'react-router';
+import { ApiStatus } from '../components/ApiStatus';
 import { PhaseBadge } from '../components/PhaseBadge';
 import { muted, page, panel, primaryButton, secondaryButton, title } from '../components/ui';
-import { todayInAppTz } from '../lib/dates';
-import { myBookings, PHASES } from '../lib/demo/bookings';
-import { useDemo } from '../lib/demo/store';
+import { listBookings, PHASES } from '../lib/api/bookings';
+import { useApi } from '../lib/api/catalog';
 import { usePreferences } from '../lib/preferences';
 import { useFormat } from '../lib/useFormat';
 
 export function BookingsPage() {
-  const state = useDemo();
   const { t, lang } = usePreferences();
   const { money, period, city } = useFormat();
   const [params] = useSearchParams();
   // Вкладка хранится в адресе: страница переживает обновление.
   const view = PHASES.find((phase) => phase === params.get('view')) ?? 'upcoming';
-  const bookings = myBookings(state, view, todayInAppTz(), lang);
+  const result = useApi((signal) => listBookings(view, lang, signal), [view, lang]);
 
   return (
     <div className={page}>
@@ -33,21 +32,23 @@ export function BookingsPage() {
         ))}
       </nav>
 
-      {bookings.length === 0 ? (
+      {result.status !== 'done' ? (
+        <ApiStatus result={result} />
+      ) : result.data.length === 0 ? (
         <div className={`mt-4 text-center ${panel}`}>
           <p className="text-lg font-extrabold">{t('noBookings')}</p>
           <Link to="/" className={`mt-4 ${primaryButton}`}>{t('findHotel')}</Link>
         </div>
       ) : (
         <ul className="mt-4 space-y-3">
-          {bookings.map((booking) => (
+          {result.data.map((booking) => (
             <li key={booking.id}>
               <article className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${panel}`}>
                 <div className="min-w-0">
                   <h2 className="text-lg font-extrabold break-words">
-                    {booking.hotelName} · {t('roomName').replace('{number}', booking.roomNumber)}
+                    {booking.hotel.name} · {t('roomName').replace('{number}', booking.room.number)}
                   </h2>
-                  <p className={`mt-1 ${muted}`}>{city(booking.city)} · {period(booking.checkIn, booking.checkOut)}</p>
+                  <p className={`mt-1 ${muted}`}>{city(booking.hotel.city)} · {period(booking.checkIn, booking.checkOut)}</p>
                   <p className={muted}>{t('nights')}: {booking.nights} · {money(booking.totalPrice)}</p>
                   <p className="mt-1 text-sm font-bold text-slate-500 dark:text-slate-400">{booking.reference}</p>
                 </div>
@@ -62,7 +63,7 @@ export function BookingsPage() {
           ))}
         </ul>
       )}
-      <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{t('demoDataNote')}</p>
+      <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{t('bookingSavedNote')}</p>
     </div>
   );
 }

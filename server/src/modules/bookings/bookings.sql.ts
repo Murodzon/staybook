@@ -19,10 +19,11 @@ export const INSERT_BOOKING = `
   VALUES ($1, $2, $3, $4, $5, $6, $7)
   RETURNING id`;
 
-// $1 бронь, $2 сегодня, $3 язык. Фаза считается по датам (раздел 10.7).
-export const BOOKING_VIEW = `
+// Описание брони для ответа. $2 сегодня, $3 язык. Фаза считается по датам (раздел 10.7).
+const VIEW = `
   SELECT b.id, b.reference, b.status, b.guests, b.nights, b.price_per_night, b.total_price, b.created_at,
          to_char(b.check_in, 'YYYY-MM-DD') AS check_in, to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
+         b.check_in AS check_in_date, b.guest_id,
          r.id AS room_id, r.number AS room_number, r.room_type,
          h.id AS hotel_id, h.city,
          CASE $3::text WHEN 'ky' THEN COALESCE(h.name_ky, h.name)
@@ -36,5 +37,25 @@ export const BOOKING_VIEW = `
          END AS phase
     FROM bookings b
     JOIN rooms r  ON r.id = b.room_id
-    JOIN hotels h ON h.id = r.hotel_id
-   WHERE b.id = $1`;
+    JOIN hotels h ON h.id = r.hotel_id`;
+
+// $1 бронь, $2 сегодня, $3 язык.
+export const BOOKING_VIEW = `${VIEW} WHERE b.id = $1`;
+
+// $1 гость, $2 сегодня, $3 язык, $4 вкладка (или NULL — все брони).
+// Предстоящие — по дате заезда, остальные — от новых к старым.
+export const MY_BOOKINGS = `
+  SELECT * FROM (${VIEW} WHERE b.guest_id = $1) v
+   WHERE $4::text IS NULL OR v.phase = $4::text
+   ORDER BY CASE WHEN v.phase = 'upcoming' THEN v.check_in_date END ASC,
+            v.check_in_date DESC, v.id DESC`;
+
+// $1 бронь, $2 гость, $3 сегодня. Одно условие проверяет владельца, статус и «до даты заезда» (раздел 10.5).
+export const CANCEL = `
+  UPDATE bookings SET status = 'cancelled', cancelled_at = now()
+   WHERE id = $1 AND guest_id = $2 AND status = 'confirmed' AND check_in > $3::date
+  RETURNING id`;
+
+// $1 бронь, $2 гость. Почему отмена не сработала.
+export const WHY_NOT_CANCELLED = `
+  SELECT status FROM bookings WHERE id = $1 AND guest_id = $2`;

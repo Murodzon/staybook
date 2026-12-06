@@ -1,4 +1,4 @@
-import type { Phase } from '../lib/demo/bookings';
+import type { Phase } from '../lib/api/bookings';
 import { usePreferences } from '../lib/preferences';
 
 const COLORS: Record<Phase, string> = {

@@ -10,7 +10,6 @@ import { CITIES } from '../lib/cities';
 import { nightsBetween } from '../lib/dates';
 import { ApiStatus } from '../components/ApiStatus';
 import { ApiError, getHotel, getRooms, useApi, } from '../lib/api/catalog';
-import { bookedInDemo } from '../lib/demo/catalog';
 import { currentUser, type Amenity } from '../lib/demo/model';
 import { useDemo } from '../lib/demo/store';
 import { formatDate, type TextKey } from '../lib/i18n';
@@ -68,8 +67,7 @@ export function HotelPage() {
   }
 
   const nights = search.success ? nightsBetween(search.data.checkIn, search.data.checkOut) : 0;
-  const rooms =
-    roomsResult.status === 'done' && stay ? roomsResult.data.filter((room) => !bookedInDemo(state, room.id, stay)) : [];
+  const rooms = roomsResult.status === 'done' ? roomsResult.data : [];
   const cityLabel = CITIES.find((item) => item.value === hotel.city)?.label;
   const cityName = cityLabel ? t(cityLabel) : hotel.city;
   const backParams = new URLSearchParams(params);

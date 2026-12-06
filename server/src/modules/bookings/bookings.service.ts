@@ -7,7 +7,9 @@ import { AppError } from '../../lib/errors.js';
 import { newReference } from '../../reference.js';
 import type { Lang } from '../catalog/catalog.schemas.js';
 import type { CreateBookingInput } from './bookings.schemas.js';
-import { BOOKING_VIEW, CLOSURE_OVERLAPS, INSERT_BOOKING, LOCK_ROOM } from './bookings.sql.js';
+import {
+  BOOKING_VIEW, CANCEL, CLOSURE_OVERLAPS, INSERT_BOOKING, LOCK_ROOM, MY_BOOKINGS, WHY_NOT_CANCELLED,
+} from './bookings.sql.js';
 
 const CURRENCY = 'KGS';
 const REFERENCE_ATTEMPTS = 3;
@@ -60,6 +62,36 @@ async function tryCreate(guestId: number, input: CreateBookingInput, today: stri
     ]);
     return inserted.rows[0].id as number;
   });
+}
+
+export const VIEWS = ['upcoming', 'current', 'past', 'cancelled'] as const;
+export type View = (typeof VIEWS)[number];
+
+// Свои брони; без вкладки — все.
+export async function listBookings(guestId: number, view: View | undefined, lang: Lang) {
+  const today = todayInAppTz(config.timezone);
+  const { rows } = await pool.query(MY_BOOKINGS, [guestId, today, lang, view ?? null]);
+  return rows.map(toBooking);
+}
+
+// Чужая бронь неотличима от несуществующей.
+export async function getOwnBooking(guestId: number, id: number, lang: Lang) {
+  const today = todayInAppTz(config.timezone);
+  const { rows } = await pool.query(BOOKING_VIEW, [id, today, lang]);
+  if (!rows[0] || rows[0].guest_id !== guestId) throw new AppError('NOT_FOUND');
+  return toBooking(rows[0]);
+}
+
+export async function cancelBooking(guestId: number, id: number, lang: Lang) {
+  const today = todayInAppTz(config.timezone);
+  const updated = await pool.query(CANCEL, [id, guestId, today]);
+  if (!updated.rowCount) {
+    // Ни одной строки не обновлено: выясняем причину (раздел 10.5).
+    const { rows } = await pool.query(WHY_NOT_CANCELLED, [id, guestId]);
+    if (!rows[0]) throw new AppError('NOT_FOUND');
+    throw new AppError(rows[0].status === 'cancelled' ? 'BOOKING_ALREADY_CANCELLED' : 'BOOKING_ALREADY_STARTED');
+  }
+  return getOwnBooking(guestId, id, lang);
 }
 
 export async function createBooking(guestId: number, input: CreateBookingInput, lang: Lang) {
