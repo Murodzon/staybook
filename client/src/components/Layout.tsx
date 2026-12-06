@@ -1,4 +1,5 @@
 import { Link, Outlet, useLocation } from 'react-router';
+import { useSessionCheck } from '../lib/api/session';
 import { usePreferences } from '../lib/preferences';
 import { AccountNav } from './AccountNav';
 import { HeaderControls } from './HeaderControls';
@@ -6,6 +7,7 @@ import { Landscape } from './Landscape';
 
 export function Layout() {
   const { t } = usePreferences();
+  useSessionCheck();
   const isHome = useLocation().pathname === '/';
   return (
     <div className="flex min-h-screen flex-col">

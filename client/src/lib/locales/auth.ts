@@ -12,8 +12,8 @@ const ru = {
   createAccount: 'Создать аккаунт',
   noAccount: 'Нет аккаунта?',
   haveAccount: 'Уже есть аккаунт?',
-  demoAuthNote: 'Демо-режим: пароль не проверяется и не сохраняется. Не вводите настоящий пароль.',
-  demoAccounts: 'Войти тестовым аккаунтом:',
+  testAccountsNote: 'Пароль тестовых аккаунтов задан в файле .env (SEED_PASSWORD). Нажмите на аккаунт, чтобы подставить email.',
+  demoAccounts: 'Тестовые аккаунты:',
   roleGuest: 'Гость',
   roleManager: 'Менеджер',
   profile: 'Профиль',
@@ -48,6 +48,7 @@ const ru = {
   err_ROOM_NUMBER_TAKEN: 'Номер с таким обозначением уже есть в отеле',
   err_ROOM_HAS_BOOKINGS: 'На этот номер есть будущие бронирования — изменение невозможно',
   err_CLOSURE_OVERLAP: 'На эти даты номер уже закрыт',
+  err_RATE_LIMITED: 'Слишком много попыток. Подождите несколько минут',
 };
 
 const ky: Record<keyof typeof ru, string> = {
@@ -64,8 +65,8 @@ const ky: Record<keyof typeof ru, string> = {
   createAccount: 'Аккаунт түзүү',
   noAccount: 'Аккаунтуңуз жокпу?',
   haveAccount: 'Аккаунтуңуз барбы?',
-  demoAuthNote: 'Демо-режим: сырсөз текшерилбейт жана сакталбайт. Чыныгы сырсөзүңүздү жазбаңыз.',
-  demoAccounts: 'Сыноо аккаунту менен кирүү:',
+  testAccountsNote: 'Сыноо аккаунттарынын сырсөзү .env файлында (SEED_PASSWORD). Email коюу үчүн аккаунтту басыңыз.',
+  demoAccounts: 'Сыноо аккаунттары:',
   roleGuest: 'Конок',
   roleManager: 'Менеджер',
   profile: 'Профиль',
@@ -100,6 +101,7 @@ const ky: Record<keyof typeof ru, string> = {
   err_ROOM_NUMBER_TAKEN: 'Мейманканада мындай номерлүү бөлмө бар',
   err_ROOM_HAS_BOOKINGS: 'Бул бөлмөгө алдыдагы брондор бар, өзгөртүүгө болбойт',
   err_CLOSURE_OVERLAP: 'Бул күндөргө бөлмө мурда эле жабылган',
+  err_RATE_LIMITED: 'Өтө көп аракет. Бир нече мүнөт күтүңүз',
 };
 
 const en: Record<keyof typeof ru, string> = {
@@ -116,8 +118,8 @@ const en: Record<keyof typeof ru, string> = {
   createAccount: 'Create account',
   noAccount: 'No account yet?',
   haveAccount: 'Already have an account?',
-  demoAuthNote: 'Demo mode: the password is not checked or saved. Do not enter a real password.',
-  demoAccounts: 'Sign in with a test account:',
+  testAccountsNote: 'The password for test accounts is set in the .env file (SEED_PASSWORD). Click an account to fill in the email.',
+  demoAccounts: 'Test accounts:',
   roleGuest: 'Guest',
   roleManager: 'Manager',
   profile: 'Profile',
@@ -152,6 +154,7 @@ const en: Record<keyof typeof ru, string> = {
   err_ROOM_NUMBER_TAKEN: 'The hotel already has a room with this number',
   err_ROOM_HAS_BOOKINGS: 'This room has upcoming bookings, so the change is not possible',
   err_CLOSURE_OVERLAP: 'The room is already closed for these dates',
+  err_RATE_LIMITED: 'Too many attempts. Please wait a few minutes',
 };
 
 export const auth = { ru, ky, en };

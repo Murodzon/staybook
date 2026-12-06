@@ -1,4 +1,5 @@
 import { NavLink, useLocation, useNavigate } from 'react-router';
+import { apiSignOut } from '../lib/api/auth';
 import { signOut } from '../lib/demo/auth';
 import { currentUser } from '../lib/demo/model';
 import { run, useDemo } from '../lib/demo/store';
@@ -43,6 +44,7 @@ export function AccountNav() {
               // Сначала переход, потом выход: иначе защищённая страница отправит на форму входа.
               navigate('/');
               run(signOut);
+              apiSignOut().catch(() => {}); // если сервер недоступен, cookie сама истечёт через 7 дней
             }}
           >
             {t('signOut')}

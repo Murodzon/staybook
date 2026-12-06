@@ -53,18 +53,27 @@ export class ApiError extends Error {
 const query = (values: Record<string, string | number>) =>
   new URLSearchParams(Object.entries(values).map(([key, value]) => [key, String(value)])).toString();
 
-async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+// Общий запрос к API: cookie входа отправляется сама (тот же адрес сайта).
+export async function callJson<T>(url: string, options: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+  const { method = 'GET', body, signal } = options;
   let res: Response;
   try {
-    res = await fetch(url, { signal, headers: { Accept: 'application/json' } });
+    res = await fetch(url, {
+      method,
+      signal,
+      headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
   } catch (err) {
     if (signal?.aborted) throw err;
     throw new ApiError('NETWORK');
   }
-  const body = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(body?.code ?? 'INTERNAL', res.status);
-  return body as T;
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(data?.code ?? 'INTERNAL', res.status);
+  return data as T;
 }
+
+const getJson = <T>(url: string, signal?: AbortSignal) => callJson<T>(url, { signal });
 
 export const searchHotels = (city: string, stay: Stay, lang: Lang, sort: SortOrder, signal?: AbortSignal) =>
   getJson<{ items: HotelSummary[] }>(`/api/hotels?${query({ city, ...stay, lang, sort })}`, signal).then((r) => r.items);
