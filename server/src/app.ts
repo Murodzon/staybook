@@ -9,6 +9,7 @@ import { errorHandler } from './http/errors.js';
 import { sameOriginOnly } from './http/origin.js';
 import { AppError } from './lib/errors.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { bookingRoutes } from './modules/bookings/bookings.routes.js';
 import { hotelRoutes, roomRoutes } from './modules/catalog/catalog.routes.js';
 import { serveClient } from './static.js';
 
@@ -35,6 +36,7 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api', sameOriginOnly);
 app.use('/api/auth', authRoutes);
+app.use('/api/bookings', bookingRoutes);
 app.use('/api/hotels', hotelRoutes);
 app.use('/api/rooms', roomRoutes);
 

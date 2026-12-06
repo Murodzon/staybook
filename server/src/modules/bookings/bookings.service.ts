@@ -1,0 +1,83 @@
+// Бронирование номера (разделы 10.3, 10.4 и 14 дизайна).
+import type pg from 'pg';
+import { config } from '../../config.js';
+import { pool, withTransaction } from '../../db.js';
+import { assertStay, nightsBetween, todayInAppTz } from '../../lib/dates.js';
+import { AppError } from '../../lib/errors.js';
+import { newReference } from '../../reference.js';
+import type { Lang } from '../catalog/catalog.schemas.js';
+import type { CreateBookingInput } from './bookings.schemas.js';
+import { BOOKING_VIEW, CLOSURE_OVERLAPS, INSERT_BOOKING, LOCK_ROOM } from './bookings.sql.js';
+
+const CURRENCY = 'KGS';
+const REFERENCE_ATTEMPTS = 3;
+
+type Row = Record<string, any>;
+
+const toBooking = (row: Row) => ({
+  id: row.id,
+  reference: row.reference,
+  status: row.status,
+  phase: row.phase,
+  hotel: { id: row.hotel_id, name: row.hotel_name, city: row.city },
+  room: { id: row.room_id, number: row.room_number, type: row.room_type },
+  checkIn: row.check_in,
+  checkOut: row.check_out,
+  nights: row.nights,
+  guests: row.guests,
+  pricePerNight: row.price_per_night,
+  totalPrice: row.total_price,
+  currency: CURRENCY,
+  canCancel: row.phase === 'upcoming',
+  canReview: false, // отзывы — этап 6
+  createdAt: row.created_at,
+});
+
+const constraintOf = (err: unknown) => {
+  const { code, constraint } = err as { code?: string; constraint?: string };
+  return { code, constraint };
+};
+
+// Одна попытка: блокировка номера → проверки → INSERT. Всё в одной транзакции.
+async function tryCreate(guestId: number, input: CreateBookingInput, today: string, reference: string) {
+  return withTransaction(async (client: pg.PoolClient) => {
+    // FOR SHARE: брони одного номера друг другу не мешают (их разводит EXCLUDE),
+    // но ждут менеджера, который закрывает или меняет этот номер (FOR UPDATE).
+    const room = (await client.query(LOCK_ROOM, [input.roomId])).rows[0];
+    if (!room) throw new AppError('NOT_FOUND');
+    if (input.guests > room.capacity) throw new AppError('GUESTS_OVER_CAPACITY');
+
+    const total = nightsBetween(input.checkIn, input.checkOut) * room.price_per_night;
+    if (input.expectedTotal !== undefined && input.expectedTotal !== total) {
+      throw new AppError('QUOTE_CHANGED', { newTotal: total });
+    }
+
+    const closed = await client.query(CLOSURE_OVERLAPS, [input.roomId, input.checkIn, input.checkOut]);
+    if (closed.rowCount) throw new AppError('ROOM_NOT_AVAILABLE');
+
+    const inserted = await client.query(INSERT_BOOKING, [
+      reference, guestId, input.roomId, input.checkIn, input.checkOut, input.guests, room.price_per_night,
+    ]);
+    return inserted.rows[0].id as number;
+  });
+}
+
+export async function createBooking(guestId: number, input: CreateBookingInput, lang: Lang) {
+  const today = todayInAppTz(config.timezone);
+  assertStay(input.checkIn, input.checkOut, today);
+
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const id = await tryCreate(guestId, input, today, newReference());
+      const { rows } = await pool.query(BOOKING_VIEW, [id, today, lang]);
+      return toBooking(rows[0]);
+    } catch (err) {
+      const { code, constraint } = constraintOf(err);
+      // Пересечение с чужой подтверждённой бронью поймало ограничение базы (раздел 14.2).
+      if (code === '23P01' && constraint === 'bookings_no_overlap') throw new AppError('ROOM_NOT_AVAILABLE');
+      // Номер брони случайно совпал с чужим: пробуем другой (раздел 10.4).
+      if (code === '23505' && constraint === 'bookings_reference_key' && attempt < REFERENCE_ATTEMPTS) continue;
+      throw err;
+    }
+  }
+}

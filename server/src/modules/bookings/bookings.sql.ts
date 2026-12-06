@@ -1,0 +1,40 @@
+// SQL бронирования. Значения передаются только параметрами.
+
+// $1 номер. Блокирует строку номера до конца транзакции (раздел 14.3). Только работающий номер опубликованного отеля.
+export const LOCK_ROOM = `
+  SELECT r.id, r.capacity, r.price_per_night
+    FROM rooms r
+    JOIN hotels h ON h.id = r.hotel_id
+   WHERE r.id = $1 AND r.is_active AND h.is_published
+     FOR SHARE OF r`;
+
+// $1 номер, $2 заезд, $3 выезд. Есть ли закрытие на эти ночи.
+export const CLOSURE_OVERLAPS = `
+  SELECT 1 FROM room_closures c
+   WHERE c.room_id = $1 AND c.period && daterange($2::date, $3::date, '[)')`;
+
+// $1 номер брони, $2 гость, $3 номер, $4 заезд, $5 выезд, $6 гостей, $7 цена за ночь (снимок).
+export const INSERT_BOOKING = `
+  INSERT INTO bookings (reference, guest_id, room_id, check_in, check_out, guests, price_per_night)
+  VALUES ($1, $2, $3, $4, $5, $6, $7)
+  RETURNING id`;
+
+// $1 бронь, $2 сегодня, $3 язык. Фаза считается по датам (раздел 10.7).
+export const BOOKING_VIEW = `
+  SELECT b.id, b.reference, b.status, b.guests, b.nights, b.price_per_night, b.total_price, b.created_at,
+         to_char(b.check_in, 'YYYY-MM-DD') AS check_in, to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
+         r.id AS room_id, r.number AS room_number, r.room_type,
+         h.id AS hotel_id, h.city,
+         CASE $3::text WHEN 'ky' THEN COALESCE(h.name_ky, h.name)
+                       WHEN 'en' THEN COALESCE(h.name_en, h.name)
+                       ELSE h.name END AS hotel_name,
+         CASE
+           WHEN b.status = 'cancelled' THEN 'cancelled'
+           WHEN b.check_in  > $2::date THEN 'upcoming'
+           WHEN b.check_out >= $2::date THEN 'current'
+           ELSE 'past'
+         END AS phase
+    FROM bookings b
+    JOIN rooms r  ON r.id = b.room_id
+    JOIN hotels h ON h.id = r.hotel_id
+   WHERE b.id = $1`;
