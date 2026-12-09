@@ -8,7 +8,8 @@ import { newReference } from '../../reference.js';
 import type { Lang } from '../catalog/catalog.schemas.js';
 import type { CreateBookingInput } from './bookings.schemas.js';
 import {
-  BOOKING_VIEW, CANCEL, CLOSURE_OVERLAPS, INSERT_BOOKING, INSERT_REVIEW, LOCK_ROOM, MY_BOOKINGS, WHY_NOT_CANCELLED,
+  BOOKING_VIEW, CANCEL, CLOSURE_OVERLAPS, INSERT_BOOKING, INSERT_REVIEW, LOCK_ROOM, MY_BOOKINGS, QUEUE_ROOM,
+  WHY_NOT_CANCELLED,
 } from './bookings.sql.js';
 
 const CURRENCY = 'KGS';
@@ -60,6 +61,8 @@ async function tryCreate(guestId: number, input: CreateBookingInput, today: stri
 
     const closed = await client.query(CLOSURE_OVERLAPS, [input.roomId, input.checkIn, input.checkOut]);
     if (closed.rowCount) throw new AppError('ROOM_NOT_AVAILABLE');
+
+    await client.query(QUEUE_ROOM, [input.roomId]);
 
     const inserted = await client.query(INSERT_BOOKING, [
       reference, guestId, input.roomId, input.checkIn, input.checkOut, input.guests, room.price_per_night,

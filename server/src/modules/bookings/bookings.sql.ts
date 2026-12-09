@@ -8,6 +8,10 @@ export const LOCK_ROOM = `
    WHERE r.id = $1 AND r.is_active AND h.is_published
      FOR SHARE OF r`;
 
+// $1 номер. Брони одного номера вставляются по очереди: при одновременных вставках проверка EXCLUDE
+// может закончиться взаимной блокировкой (40P01) вместо понятного отказа. Снимается в конце транзакции.
+export const QUEUE_ROOM = 'SELECT pg_advisory_xact_lock(1, $1::int)';
+
 // $1 номер, $2 заезд, $3 выезд. Есть ли закрытие на эти ночи.
 export const CLOSURE_OVERLAPS = `
   SELECT 1 FROM room_closures c
