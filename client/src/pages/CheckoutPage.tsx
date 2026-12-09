@@ -6,9 +6,7 @@ import { Notice } from '../components/Notice';
 import { backLink, errorBox, muted, narrowPage, noteBox, panel, primaryButton, title } from '../components/ui';
 import { createBooking, getQuote, type Quote } from '../lib/api/bookings';
 import { ApiError, useApi } from '../lib/api/catalog';
-import { todayInAppTz } from '../lib/dates';
-import { assertStay } from '../lib/demo/catalog';
-import { AppError } from '../lib/demo/model';
+import { isValidStay } from '../lib/dates';
 import { usePreferences } from '../lib/preferences';
 import { useFormat } from '../lib/useFormat';
 
@@ -30,14 +28,10 @@ export function CheckoutPage() {
   };
 
   // Адрес проверяем до запроса: неверные даты и число гостей сервер не увидит.
-  let problem: string | undefined;
-  try {
-    if (!Number.isInteger(roomId) || roomId < 1 || !Number.isInteger(stay.guests) || stay.guests < 1) throw new AppError('VALIDATION_FAILED');
-    assertStay(stay, todayInAppTz());
-  } catch (err) {
-    if (!(err instanceof AppError)) throw err;
-    problem = err.code;
-  }
+  const problem =
+    !Number.isInteger(roomId) || roomId < 1 || !Number.isInteger(stay.guests) || stay.guests < 1 ? 'VALIDATION_FAILED'
+    : !isValidStay(stay.checkIn, stay.checkOut) ? 'DATES_INVALID'
+    : undefined;
 
   const result = useApi(
     problem ? null : (signal) => getQuote(roomId, stay, lang, signal),

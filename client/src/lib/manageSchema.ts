@@ -1,9 +1,9 @@
 // Ограничения полей совпадают с CHECK в базе (раздел 8.7). Сообщения — ключи словаря.
 import { z } from 'zod';
 import { findCity } from './cities';
-import { AMENITIES, type Localized } from './demo/model';
-import type { HotelInput } from './demo/manage';
+import type { HotelInput } from './api/manage';
 import type { TextKey } from './i18n';
+import { AMENITIES, type Localized } from './types';
 
 const key = (name: TextKey) => name;
 const required = z.string().trim().min(1, key('errRequired'));

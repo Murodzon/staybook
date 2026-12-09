@@ -1,19 +1,18 @@
-import { useNavigate } from 'react-router';
-import { muted, narrowPage, panel, secondaryButton, title } from '../components/ui';
-import { currentUser } from '../lib/demo/model';
-import { resetDemo, useDemo } from '../lib/demo/store';
+import { narrowPage, panel, title } from '../components/ui';
+import { useSessionCheck } from '../lib/api/session';
 import { formatDate } from '../lib/i18n';
 import { usePreferences } from '../lib/preferences';
+import { useUser } from '../lib/session';
 
 export function ProfilePage() {
-  const user = currentUser(useDemo())!; // страница открывается только после входа
+  useSessionCheck(); // дата регистрации есть только в профиле с сервера
+  const user = useUser()!; // страница открывается только после входа
   const { t, lang } = usePreferences();
-  const navigate = useNavigate();
   const rows = [
     [t('fullName'), user.fullName],
     [t('email'), user.email],
     [t('role'), t(user.role === 'manager' ? 'roleManager' : 'roleGuest')],
-    [t('registeredAt'), formatDate(user.createdAt.slice(0, 10), lang)],
+    [t('registeredAt'), user.createdAt ? formatDate(user.createdAt.slice(0, 10), lang) : '—'],
   ];
 
   return (
@@ -28,18 +27,6 @@ export function ProfilePage() {
             </div>
           ))}
         </dl>
-        <p className={`mt-8 text-sm ${muted}`}>{t('resetDemoHint')}</p>
-        <button
-          type="button"
-          className={`mt-2 ${secondaryButton}`}
-          onClick={() => {
-            if (!window.confirm(t('resetConfirm'))) return;
-            navigate('/');
-            resetDemo();
-          }}
-        >
-          {t('resetDemo')}
-        </button>
       </div>
     </div>
   );

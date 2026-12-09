@@ -4,20 +4,19 @@ import { Field } from '../../components/Field';
 import { Icon } from '../../components/Icon';
 import { RoomForm } from '../../components/manage/RoomForm';
 import { useAction } from '../../components/manage/useAction';
-import { Notice } from '../../components/Notice';
+import { Pending } from '../../components/manage/Pending';
 import { backLink, muted, page, panel, primaryButton, secondaryButton, title } from '../../components/ui';
 import { addDays, todayInAppTz } from '../../lib/dates';
-import { addClosure, myHotels, removeClosure, updateRoom } from '../../lib/demo/manage';
-import { pick } from '../../lib/demo/model';
-import { useDemo } from '../../lib/demo/store';
+import { ApiError } from '../../lib/api/catalog';
+import { addClosure, getRoom, myHotels, removeClosure, roomClosures, updateRoom, useResource } from '../../lib/api/manage';
 import { usePreferences } from '../../lib/preferences';
+import { pick } from '../../lib/types';
 import { useFormat } from '../../lib/useFormat';
 
 const EMPTY = { from: '', to: '', reason: '' };
 
 export function ManageRoomPage() {
   const roomId = Number(useParams().roomId);
-  const state = useDemo();
   const { t, lang } = usePreferences();
   const { period } = useFormat();
   const roomAction = useAction();
@@ -25,21 +24,22 @@ export function ManageRoomPage() {
   const [closure, setClosure] = useState(EMPTY);
   const today = todayInAppTz();
 
-  const room = state.rooms.find((item) => item.id === roomId);
-  const hotel = myHotels(state).find((item) => item.id === room?.hotelId);
+  const roomData = useResource((signal) => getRoom(roomId, signal), [roomId]);
+  const hotels = useResource(myHotels, []);
+  const closureList = useResource((signal) => roomClosures(roomId, signal), [roomId]);
+  const room = roomData.data;
+  const hotel = hotels.data?.find((item) => item.id === room?.hotelId);
 
-  if (!room || !hotel) {
-    return (
-      <div className={page}>
-        <Link to="/manage" className={backLink}><Icon name="arrowLeft" />{t('backToMyHotels')}</Link>
-        <Notice title={t('err_NOT_FOUND')} text={t('hotelNotFoundText')} />
-      </div>
-    );
-  }
-  const closures = state.closures.filter((item) => item.roomId === room.id).sort((a, b) => a.from.localeCompare(b.from));
-  const close = (event: FormEvent) => {
+  if (!room || !hotel) return <Pending error={roomData.error ?? hotels.error} />;
+  const closures = closureList.data ?? [];
+  const close = async (event: FormEvent) => {
     event.preventDefault();
-    if (closureAction.act((draft) => addClosure(draft, room.id, closure, today))) setClosure(EMPTY);
+    const saved = await closureAction.act(async () => {
+      if (!closure.from || !closure.to) throw new ApiError('DATES_INVALID');
+      await addClosure(room.id, closure);
+      closureList.reload();
+    });
+    if (saved) setClosure(EMPTY);
   };
 
   return (
@@ -51,7 +51,10 @@ export function ManageRoomPage() {
 
       <section className={`mt-4 ${panel}`}>
         <h2 className="mb-4 text-xl font-extrabold">{t('roomData')}</h2>
-        <RoomForm room={room} submitLabel={t('save')} onSave={(input) => roomAction.act((draft) => updateRoom(draft, room.id, input, today))} />
+        <RoomForm room={room} submitLabel={t('save')} onSave={(input) => roomAction.act(async () => {
+          await updateRoom(room.id, input);
+          roomData.reload();
+        })} />
         <div className="mt-4">{roomAction.message}</div>
       </section>
 
@@ -65,7 +68,10 @@ export function ManageRoomPage() {
                 <p className="font-bold">{period(item.from, item.to)}</p>
                 {item.reason && <p className={`text-sm break-words ${muted}`}>{item.reason}</p>}
               </div>
-              <button type="button" className={secondaryButton} onClick={() => closureAction.act((draft) => removeClosure(draft, item.id))}>
+              <button type="button" className={secondaryButton} onClick={() => void closureAction.act(async () => {
+                await removeClosure(item.id);
+                closureList.reload();
+              })}>
                 {t('removeClosure')}
               </button>
             </li>

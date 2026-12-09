@@ -1,7 +1,7 @@
-// Каталог из настоящего API (раздел 9.4 дизайна). Вход, брони и кабинет менеджера пока в демо-режиме.
+// Каталог из API (раздел 9.4 дизайна) и общий разбор ответов и ошибок.
 import { useEffect, useState } from 'react';
 import type { Lang } from '../i18n';
-import type { Amenity } from '../demo/model';
+import type { Amenity } from '../types';
 
 export type Stay = { checkIn: string; checkOut: string; guests: number };
 export type SortOrder = 'price' | 'rating';
@@ -45,7 +45,8 @@ export type RoomOffer = {
 
 // Ошибка API: code из ответа ({ code, message }), для сбоя сети — NETWORK.
 export class ApiError extends Error {
-  constructor(readonly code: string, readonly status = 0) {
+  // bookings — номера броней, из-за которых менеджеру отказано (ROOM_HAS_BOOKINGS).
+  constructor(readonly code: string, readonly status = 0, readonly bookings?: string[]) {
     super(code);
   }
 }
@@ -69,7 +70,7 @@ export async function callJson<T>(url: string, options: { method?: string; body?
     throw new ApiError('NETWORK');
   }
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(data?.code ?? 'INTERNAL', res.status);
+  if (!res.ok) throw new ApiError(data?.code ?? 'INTERNAL', res.status, data?.bookings);
   return data as T;
 }
 

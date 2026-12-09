@@ -16,3 +16,8 @@ export const addDays = (date: string, days: number): string =>
 
 export const nightsBetween = (checkIn: string, checkOut: string): number =>
   Math.round((toUtc(checkOut) - toUtc(checkIn)) / 86_400_000);
+
+// BR-2 и A7: подсказка интерфейса, сервер проверяет всё ещё раз.
+export const isValidStay = (checkIn: string, checkOut: string, today: string = todayInAppTz()) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(checkIn) && /^\d{4}-\d{2}-\d{2}$/.test(checkOut) &&
+  checkIn >= today && checkIn <= addDays(today, 365) && checkOut > checkIn && nightsBetween(checkIn, checkOut) <= 30;

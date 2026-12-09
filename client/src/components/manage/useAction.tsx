@@ -1,32 +1,32 @@
 // Выполняет действие менеджера и показывает, что получилось.
 import { useState } from 'react';
-import { AppError } from '../../lib/demo/model';
-import { run } from '../../lib/demo/store';
-import type { State } from '../../lib/demo/model';
+import { ApiError } from '../../lib/api/catalog';
 import { usePreferences } from '../../lib/preferences';
+import { useApiErrorText } from '../ApiStatus';
 import { errorBox, successBox } from '../ui';
 
 export function useAction() {
   const { t } = usePreferences();
-  const [result, setResult] = useState<{ error?: AppError }>();
+  const errorText = useApiErrorText();
+  const [result, setResult] = useState<{ error?: ApiError }>();
 
-  const act = (operation: (draft: State) => unknown): boolean => {
+  const act = async (operation: () => Promise<unknown>): Promise<boolean> => {
+    setResult(undefined);
     try {
-      run(operation);
+      await operation();
       setResult({});
       return true;
     } catch (err) {
-      if (!(err instanceof AppError)) throw err;
-      setResult({ error: err });
+      setResult({ error: err instanceof ApiError ? err : new ApiError('INTERNAL') });
       return false;
     }
   };
 
   const message = !result ? null : result.error ? (
     <div role="alert" className={errorBox}>
-      <p>{t(`err_${result.error.code}`)}</p>
-      {result.error.details && (
-        <p className="mt-1 text-sm">{t('conflictBookings')} {result.error.details.join(', ')}</p>
+      <p>{errorText(result.error.code)}</p>
+      {result.error.bookings && (
+        <p className="mt-1 text-sm">{t('conflictBookings')} {result.error.bookings.join(', ')}</p>
       )}
     </div>
   ) : (

@@ -5,13 +5,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useApiErrorText } from '../components/ApiStatus';
 import { Field } from '../components/Field';
 import { errorBox, narrowPage, panel, primaryButton, textLink, title } from '../components/ui';
-import { adoptUser, apiSignUp } from '../lib/api/auth';
+import { apiSignUp } from '../lib/api/auth';
 import { ApiError } from '../lib/api/catalog';
 import { safeNext, signUpSchema } from '../lib/authSchema';
-import { currentUser } from '../lib/demo/model';
-import { run, useDemo } from '../lib/demo/store';
 import type { TextKey } from '../lib/i18n';
 import { usePreferences } from '../lib/preferences';
+import { setUser, useUser } from '../lib/session';
 import { homeFor } from './SignInPage';
 
 export function SignUpPage() {
@@ -27,7 +26,7 @@ export function SignUpPage() {
   const error = (message?: string) => (message ? t(message as TextKey) : undefined);
   const next = safeNext(params.get('next'));
 
-  const user = currentUser(useDemo());
+  const user = useUser();
   useEffect(() => {
     if (user) navigate(next ?? homeFor(user.role), { replace: true });
   }, [user, next, navigate]);
@@ -43,8 +42,8 @@ export function SignUpPage() {
             setFailure(undefined);
             try {
               const profile = await apiSignUp(input);
-              const created = run((draft) => adoptUser(draft, profile));
-              navigate(next ?? homeFor(created.role), { replace: true });
+              setUser(profile);
+              navigate(next ?? homeFor(profile.role), { replace: true });
             } catch (err) {
               const code = err instanceof ApiError ? err.code : 'INTERNAL';
               if (code === 'EMAIL_IN_USE') setError('email', { message: 'err_EMAIL_IN_USE' satisfies TextKey });

@@ -3,34 +3,27 @@ import { Icon } from '../../components/Icon';
 import { HotelForm } from '../../components/manage/HotelForm';
 import { RoomForm } from '../../components/manage/RoomForm';
 import { useAction } from '../../components/manage/useAction';
-import { Notice } from '../../components/Notice';
+import { Pending } from '../../components/manage/Pending';
 import { backLink, muted, page, panel, secondaryButton, textLink, title } from '../../components/ui';
-import { createHotel, createRoom, myHotels, updateHotel } from '../../lib/demo/manage';
-import { pick } from '../../lib/demo/model';
-import { run, useDemo } from '../../lib/demo/store';
+import { createHotel, createRoom, hotelRooms, myHotels, updateHotel, useResource } from '../../lib/api/manage';
 import { usePreferences } from '../../lib/preferences';
+import { pick } from '../../lib/types';
 import { useFormat } from '../../lib/useFormat';
 
 export function ManageHotelPage() {
   const { hotelId } = useParams(); // без параметра — новый отель
-  const state = useDemo();
   const { t, lang } = usePreferences();
   const { money } = useFormat();
   const navigate = useNavigate();
   const hotelAction = useAction();
   const roomAction = useAction();
-  const hotel = myHotels(state).find((item) => item.id === Number(hotelId));
+  const hotels = useResource(myHotels, [hotelId]);
+  const hotel = hotels.data?.find((item) => item.id === Number(hotelId));
+  const roomList = useResource((signal) => (hotel ? hotelRooms(hotel.id, signal) : Promise.resolve([])), [hotel?.id]);
   const back = <Link to="/manage" className={backLink}><Icon name="arrowLeft" />{t('backToMyHotels')}</Link>;
 
-  if (hotelId && !hotel) {
-    return (
-      <div className={page}>
-        {back}
-        <Notice title={t('hotelNotFoundTitle')} text={t('err_NOT_FOUND')} />
-      </div>
-    );
-  }
-  const rooms = hotel ? state.rooms.filter((room) => room.hotelId === hotel.id) : [];
+  if (hotelId && !hotel) return <Pending error={hotels.data ? 'NOT_FOUND' : hotels.error} />;
+  const rooms = hotel ? (roomList.data ?? []) : [];
 
   return (
     <div className={page}>
@@ -48,10 +41,17 @@ export function ManageHotelPage() {
         <HotelForm
           key={hotel?.id ?? 'new'}
           hotel={hotel}
-          onSave={(input) => {
-            if (hotel) hotelAction.act((draft) => updateHotel(draft, hotel.id, input));
-            else navigate(`/manage/hotels/${run((draft) => createHotel(draft, input)).id}`, { replace: true });
-          }}
+          onSave={(input) =>
+            void hotelAction.act(async () => {
+              if (hotel) {
+                await updateHotel(hotel.id, input);
+                hotels.reload();
+              } else {
+                const created = await createHotel(input);
+                navigate(`/manage/hotels/${created.id}`, { replace: true });
+              }
+            })
+          }
         />
         <div className="mt-4">{hotelAction.message}</div>
       </section>
@@ -78,7 +78,10 @@ export function ManageHotelPage() {
             ))}
           </ul>
           <h3 className="mt-5 mb-3 text-lg font-extrabold">{t('addRoom')}</h3>
-          <RoomForm submitLabel={t('addRoom')} onSave={(input) => roomAction.act((draft) => createRoom(draft, hotel.id, input))} />
+          <RoomForm submitLabel={t('addRoom')} onSave={(input) => roomAction.act(async () => {
+            await createRoom(hotel.id, input);
+            roomList.reload();
+          })} />
           <div className="mt-4">{roomAction.message}</div>
         </section>
       )}

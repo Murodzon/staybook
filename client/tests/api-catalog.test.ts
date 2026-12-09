@@ -1,8 +1,6 @@
 // Клиент API каталога: адреса запросов и разбор ошибок (fetch подменён).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, getHotel, getRooms, searchHotels } from '../src/lib/api/catalog';
-import { bookedInDemo } from '../src/lib/demo/catalog';
-import { createDemoState } from '../src/lib/demo/seed';
 
 const stay = { checkIn: '2027-02-01', checkOut: '2027-02-05', guests: 2 };
 
@@ -43,21 +41,5 @@ describe('запросы к API каталога', () => {
     await expect(getHotel(1, 'ru')).rejects.toMatchObject({ code: 'INTERNAL' });
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
     await expect(getHotel(1, 'ru')).rejects.toEqual(new ApiError('NETWORK'));
-  });
-});
-
-describe('брони демо-режима поверх номеров из API', () => {
-  const today = '2030-06-15';
-  const state = createDemoState(today);
-  const booking = state.bookings.find((item) => item.status === 'confirmed' && item.checkIn > today)!;
-
-  it('номер с бронью в браузере считается занятым на эти ночи', () => {
-    expect(bookedInDemo(state, booking.roomId, booking)).toBe(true);
-  });
-
-  it('стык дат и отменённая бронь номер не занимают', () => {
-    expect(bookedInDemo(state, booking.roomId, { checkIn: booking.checkOut, checkOut: '2031-01-01' })).toBe(false);
-    const cancelled = state.bookings.find((item) => item.status === 'cancelled')!;
-    expect(bookedInDemo(state, cancelled.roomId, cancelled)).toBe(false);
   });
 });

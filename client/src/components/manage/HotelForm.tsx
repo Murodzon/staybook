@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { CITIES } from '../../lib/cities';
-import { AMENITIES } from '../../lib/demo/model';
-import type { HotelInput } from '../../lib/demo/manage';
+import type { HotelInput } from '../../lib/api/manage';
+import { AMENITIES } from '../../lib/types';
 import type { TextKey } from '../../lib/i18n';
 import { hotelSchema, toHotelForm, toHotelInput } from '../../lib/manageSchema';
 import { usePreferences } from '../../lib/preferences';

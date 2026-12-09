@@ -1,16 +1,17 @@
 import { Link } from 'react-router';
+import { ApiStatus } from '../../components/ApiStatus';
 import { muted, page, panel, primaryButton, secondaryButton, title } from '../../components/ui';
-import { myHotels } from '../../lib/demo/manage';
-import { pick } from '../../lib/demo/model';
-import { useDemo } from '../../lib/demo/store';
+import { useApi } from '../../lib/api/catalog';
+import { myHotels } from '../../lib/api/manage';
 import { usePreferences } from '../../lib/preferences';
+import { pick } from '../../lib/types';
 import { useFormat } from '../../lib/useFormat';
 
 export function ManageHotelsPage() {
-  const state = useDemo();
   const { t, lang } = usePreferences();
   const { city } = useFormat();
-  const hotels = myHotels(state);
+  const result = useApi(myHotels, []);
+  const hotels = result.status === 'done' ? result.data : [];
 
   return (
     <div className={page}>
@@ -18,7 +19,8 @@ export function ManageHotelsPage() {
         <h1 className={title}>{t('myHotels')}</h1>
         <Link to="/manage/hotels/new" className={primaryButton}>{t('addHotel')}</Link>
       </div>
-      {hotels.length === 0 && <p className={`mt-4 ${panel}`}>{t('noOwnHotels')}</p>}
+      {result.status !== 'done' && <ApiStatus result={result} />}
+      {result.status === 'done' && hotels.length === 0 && <p className={`mt-4 ${panel}`}>{t('noOwnHotels')}</p>}
       <ul className="mt-4 space-y-3">
         {hotels.map((hotel) => (
           <li key={hotel.id} className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${panel}`}>
@@ -35,7 +37,6 @@ export function ManageHotelsPage() {
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{t('demoDataNote')}</p>
     </div>
   );
 }

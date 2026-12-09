@@ -1,31 +1,27 @@
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Field } from '../../components/Field';
 import { Icon } from '../../components/Icon';
-import { Notice } from '../../components/Notice';
+import { Pending } from '../../components/manage/Pending';
 import { backLink, input, page, panel, title } from '../../components/ui';
-import { hotelBookings, myHotels } from '../../lib/demo/manage';
-import { pick } from '../../lib/demo/model';
-import { useDemo } from '../../lib/demo/store';
+import { hotelBookings, hotelRooms, myHotels, useResource } from '../../lib/api/manage';
 import { usePreferences } from '../../lib/preferences';
+import { pick } from '../../lib/types';
 import { useFormat } from '../../lib/useFormat';
 
 export function ManageBookingsPage() {
   const hotelId = Number(useParams().hotelId);
-  const state = useDemo();
   const { t, lang } = usePreferences();
   const { money, period } = useFormat();
   const [params, setParams] = useSearchParams(); // фильтры хранятся в адресе
-  const hotel = myHotels(state).find((item) => item.id === hotelId);
+  const hotels = useResource(myHotels, [hotelId]);
+  const hotel = hotels.data?.find((item) => item.id === hotelId);
+  const rooms = useResource((signal) => hotelRooms(hotelId, signal), [hotelId]);
+  const bookings = useResource((signal) => hotelBookings(hotelId, Object.fromEntries(params), signal), [hotelId, params.toString()]);
 
-  if (!hotel) {
-    return (
-      <div className={page}>
-        <Link to="/manage" className={backLink}><Icon name="arrowLeft" />{t('backToMyHotels')}</Link>
-        <Notice title={t('hotelNotFoundTitle')} text={t('err_NOT_FOUND')} />
-      </div>
-    );
+  if (!hotel || !bookings.data) {
+    return <Pending error={hotels.data && !hotel ? 'NOT_FOUND' : (hotels.error ?? bookings.error)} />;
   }
-  const rows = hotelBookings(state, hotelId, Object.fromEntries(params));
+  const rows = bookings.data.items;
   const value = (name: string) => params.get(name) ?? '';
   const set = (name: string, next: string) => {
     const updated = new URLSearchParams(params);
@@ -53,7 +49,7 @@ export function ManageBookingsPage() {
       <fieldset className={`mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 ${panel}`}>
         <legend className="sr-only">{t('filters')}</legend>
         {select('status', t('statusLabel'), [['confirmed', t('status_confirmed')], ['cancelled', t('status_cancelled')]])}
-        {select('roomId', t('roomShort'), state.rooms.filter((r) => r.hotelId === hotel.id).map((r) => [String(r.id), r.number]))}
+        {select('roomId', t('roomShort'), (rooms.data ?? []).map((r) => [String(r.id), r.number]))}
         <Field label={t('searchGuest')} type="search" value={value('q')} onChange={(e) => set('q', e.target.value)} />
         <Field label={t('checkInFrom')} type="date" value={value('checkInFrom')} onChange={(e) => set('checkInFrom', e.target.value)} />
         <Field label={t('checkInTo')} type="date" value={value('checkInTo')} onChange={(e) => set('checkInTo', e.target.value)} />
@@ -84,7 +80,7 @@ export function ManageBookingsPage() {
                   <td className="px-4 py-3">{period(row.checkIn, row.checkOut)}</td>
                   <td className="px-4 py-3">{row.guests}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    {money(row.pricePerNight * Math.round((Date.parse(row.checkOut) - Date.parse(row.checkIn)) / 86_400_000))}
+                    {money(row.totalPrice)}
                   </td>
                   <td className="px-4 py-3">{t(`status_${row.status}`)}</td>
                 </tr>

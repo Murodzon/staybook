@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import type { RoomInput } from '../../lib/demo/manage';
+import type { RoomInput } from '../../lib/api/manage';
 import type { TextKey } from '../../lib/i18n';
 import { roomSchema } from '../../lib/manageSchema';
 import { usePreferences } from '../../lib/preferences';
@@ -11,7 +11,7 @@ type Props = {
   room?: RoomInput;
   submitLabel: string;
   // true — сохранено: форму нового номера можно очистить.
-  onSave: (input: RoomInput) => boolean;
+  onSave: (input: RoomInput) => Promise<boolean>;
 };
 
 export function RoomForm({ room, submitLabel, onSave }: Props) {
@@ -25,8 +25,8 @@ export function RoomForm({ room, submitLabel, onSave }: Props) {
   return (
     <form
       noValidate
-      onSubmit={handleSubmit((values) => {
-        if (onSave(values) && !room) reset();
+      onSubmit={handleSubmit(async (values) => {
+        if ((await onSave(values)) && !room) reset();
       })}
       className="grid items-start gap-4 sm:grid-cols-2"
     >

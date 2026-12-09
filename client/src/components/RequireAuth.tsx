@@ -1,13 +1,13 @@
 // Ограничение доступа к страницам. Это удобство интерфейса: настоящие права проверяет сервер.
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { currentUser, type Role } from '../lib/demo/model';
-import { useDemo } from '../lib/demo/store';
+import { useUser } from '../lib/session';
+import type { Role } from '../lib/types';
 import { usePreferences } from '../lib/preferences';
 import { Notice } from './Notice';
 import { page } from './ui';
 
 export function RequireAuth({ role }: { role?: Role }) {
-  const user = currentUser(useDemo());
+  const user = useUser();
   const location = useLocation();
   const { t } = usePreferences();
 

@@ -10,8 +10,8 @@ import { CITIES } from '../lib/cities';
 import { nightsBetween } from '../lib/dates';
 import { ApiStatus } from '../components/ApiStatus';
 import { ApiError, getHotel, getRooms, useApi, } from '../lib/api/catalog';
-import { currentUser, type Amenity } from '../lib/demo/model';
-import { useDemo } from '../lib/demo/store';
+import { useUser } from '../lib/session';
+import type { Amenity } from '../lib/types';
 import { formatDate, type TextKey } from '../lib/i18n';
 import { hotelPhotos } from '../lib/photos';
 import { usePreferences } from '../lib/preferences';
@@ -29,13 +29,13 @@ export function HotelPage() {
   const { hotelId } = useParams();
   const [params] = useSearchParams();
   const { t, lang } = usePreferences();
-  const state = useDemo();
+  const user = useUser();
   const id = Number(hotelId);
   const hotelResult = useApi(
     Number.isInteger(id) && id > 0 ? (signal) => getHotel(id, lang, signal) : () => Promise.reject(new ApiError('NOT_FOUND')),
     [id, lang],
   );
-  const isManager = currentUser(state)?.role === 'manager';
+  const isManager = user?.role === 'manager';
   const hotel = hotelResult.status === 'done' ? hotelResult.data : undefined;
   // Город берётся из отеля: по дизайну в адресе страницы отеля только даты и число гостей.
   const search = hotel ? makeSearchSchema().safeParse({ ...Object.fromEntries(params), city: hotel.city }) : undefined;
