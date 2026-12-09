@@ -5,3 +5,5 @@
 **/.env.*
 **/*.log
 .git
+e2e
+.github

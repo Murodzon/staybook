@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: staybook
     # Порт 5436 на хосте, чтобы не конфликтовать с другими PostgreSQL на 5432.
-    ports: ["127.0.0.1:5436:5432"]
+    ports: ["127.0.0.1:${DB_PORT:-5436}:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres", "-d", "staybook"]
@@ -29,7 +29,7 @@ services:
       LOG_LEVEL: info
       SEED_PASSWORD: ${SEED_PASSWORD:-}  # берётся из файла .env рядом с этим файлом
       JWT_SECRET: ${JWT_SECRET:-}  # подпись токена входа, не короче 32 символов; в продакшене сервер без неё не запустится
-    ports: ["127.0.0.1:3000:3000"]
+    ports: ["127.0.0.1:${APP_PORT:-3000}:3000"]
     depends_on:
       db:
         condition: service_healthy
