@@ -1,6 +1,6 @@
 // Клиент API броней: адреса, тело запроса и коды ошибок (fetch подменён).
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cancelBooking, createBooking, getBooking, getQuote, listBookings } from '../src/lib/api/bookings';
+import { cancelBooking, createBooking, createReview, getBooking, getQuote, listBookings } from '../src/lib/api/bookings';
 
 const mockFetch = (status: number, body: unknown) => {
   const fetch = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify(body), { status }));
@@ -44,5 +44,15 @@ describe('запросы броней к API', () => {
   it.each(['ROOM_NOT_AVAILABLE', 'QUOTE_CHANGED', 'BOOKING_ALREADY_STARTED'])('ошибка %s приходит как код', async (code) => {
     mockFetch(409, { code, message: 'x' });
     await expect(createBooking({ roomId: 1, ...stay, expectedTotal: 1 }, 'ru')).rejects.toMatchObject({ code, status: 409 });
+  });
+});
+
+describe('отзыв', () => {
+  it('отправляет оценку и текст по адресу брони', async () => {
+    const fetch = mockFetch(201, { id: 5 });
+    await createReview(5, { rating: 4, comment: 'Тихо' }, 'ru');
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toBe('/api/bookings/5/review?lang=ru');
+    expect(JSON.parse(String(init?.body))).toEqual({ rating: 4, comment: 'Тихо' });
   });
 });

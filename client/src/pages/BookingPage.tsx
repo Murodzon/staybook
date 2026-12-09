@@ -5,8 +5,9 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
 import { PhaseBadge } from '../components/PhaseBadge';
+import { ReviewForm, Stars } from '../components/Reviews';
 import { backLink, dangerButton, errorBox, muted, narrowPage, panel, successBox, title } from '../components/ui';
-import { cancelBooking, getBooking, type ApiBooking } from '../lib/api/bookings';
+import { cancelBooking, createReview, getBooking, type ApiBooking } from '../lib/api/bookings';
 import { ApiError, useApi } from '../lib/api/catalog';
 import { usePreferences } from '../lib/preferences';
 import { useFormat } from '../lib/useFormat';
@@ -18,7 +19,9 @@ export function BookingPage() {
   const { money, date, city } = useFormat();
   const created = (useLocation().state as { created?: boolean } | null)?.created;
   const [asking, setAsking] = useState(false);
-  const [cancelledBooking, setCancelledBooking] = useState<ApiBooking>();
+  // Ответ сервера после отмены или отзыва: показываем его вместо загруженного вначале.
+  const [updated, setUpdated] = useState<ApiBooking>();
+  const [done, setDone] = useState<'bookingCancelled' | 'reviewSaved'>();
   const [failure, setFailure] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -41,19 +44,24 @@ export function BookingPage() {
       </div>
     );
   }
-  const booking = cancelledBooking ?? result.data;
+  const booking = updated ?? result.data;
 
-  const cancel = async () => {
-    setAsking(false);
+  const send = async (request: () => Promise<ApiBooking>, message: 'bookingCancelled' | 'reviewSaved') => {
     setBusy(true);
     setFailure(undefined);
     try {
-      setCancelledBooking(await cancelBooking(id, lang));
+      setUpdated(await request());
+      setDone(message);
     } catch (err) {
       setFailure(err instanceof ApiError ? err.code : 'INTERNAL');
     } finally {
       setBusy(false);
     }
+  };
+
+  const cancel = () => {
+    setAsking(false);
+    void send(() => cancelBooking(id, lang), 'bookingCancelled');
   };
 
   const rows = [
@@ -68,10 +76,10 @@ export function BookingPage() {
   return (
     <div className={narrowPage}>
       {back}
-      {created && !cancelledBooking && booking.status === 'confirmed' && (
+      {created && !done && booking.status === 'confirmed' && (
         <p role="status" className={`mt-3 ${successBox}`}>{t('bookingCreated')} {booking.reference}</p>
       )}
-      {cancelledBooking && <p role="status" className={`mt-3 ${successBox}`}>{t('bookingCancelled')}</p>}
+      {done && <p role="status" className={`mt-3 ${successBox}`}>{t(done)}</p>}
       <div className={`mt-3 ${panel}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className={title}>{booking.hotel.name}</h1>
@@ -102,6 +110,19 @@ export function BookingPage() {
         )}
         {booking.phase === 'current' && <p className={`mt-5 text-sm ${muted}`}>{t('cannotCancel')}</p>}
       </div>
+      {booking.canReview && (
+        <section className={`mt-4 ${panel}`}>
+          <h2 className="mb-3 text-xl font-extrabold">{t('leaveReview')}</h2>
+          <ReviewForm onSend={(review) => void (busy || send(() => createReview(id, review, lang), 'reviewSaved'))} />
+        </section>
+      )}
+      {booking.review && (
+        <section className={`mt-4 ${panel}`}>
+          <h2 className="mb-2 text-xl font-extrabold">{t('yourReview')}</h2>
+          <Stars rating={booking.review.rating} />
+          {booking.review.comment && <p className={`mt-2 break-words whitespace-pre-line ${muted}`}>{booking.review.comment}</p>}
+        </section>
+      )}
       {asking && (
         <ConfirmDialog
           title={t('cancelTitle')}

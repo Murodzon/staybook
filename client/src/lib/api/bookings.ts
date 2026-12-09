@@ -34,6 +34,7 @@ export type ApiBooking = {
   totalPrice: number;
   canCancel: boolean;
   canReview: boolean;
+  review: { rating: number; comment: string; createdAt: string } | null;
   createdAt: string;
 };
 
@@ -53,6 +54,9 @@ export const listBookings = (view: Phase, lang: Lang, signal?: AbortSignal) =>
 
 export const getBooking = (id: number, lang: Lang, signal?: AbortSignal) =>
   callJson<ApiBooking>(`/api/bookings/${id}?${q(lang)}`, { signal });
+
+export const createReview = (id: number, review: { rating: number; comment: string }, lang: Lang) =>
+  callJson<ApiBooking>(`/api/bookings/${id}/review?${q(lang)}`, { method: 'POST', body: review });
 
 export const cancelBooking = (id: number, lang: Lang) =>
   callJson<ApiBooking>(`/api/bookings/${id}/cancel?${q(lang)}`, { method: 'POST' });

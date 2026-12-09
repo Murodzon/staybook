@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../auth/auth.middleware.js';
 import { idParam, langQuery } from '../catalog/catalog.schemas.js';
-import { createBookingBody } from './bookings.schemas.js';
+import { createBookingBody, reviewBody } from './bookings.schemas.js';
 import * as bookings from './bookings.service.js';
 
 export const bookingRoutes = Router();
@@ -31,4 +31,10 @@ bookingRoutes.get('/:bookingId', async (req, res) => {
 bookingRoutes.post('/:bookingId/cancel', async (req, res) => {
   const id = idParam(req.params.bookingId);
   res.json(await bookings.cancelBooking(req.user!.id, id, langQuery.parse(req.query).lang));
+});
+
+bookingRoutes.post('/:bookingId/review', async (req, res) => {
+  const id = idParam(req.params.bookingId);
+  const input = reviewBody.parse(req.body);
+  res.status(201).json(await bookings.createReview(req.user!.id, id, input, langQuery.parse(req.query).lang));
 });

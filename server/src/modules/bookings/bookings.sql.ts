@@ -24,6 +24,7 @@ const VIEW = `
   SELECT b.id, b.reference, b.status, b.guests, b.nights, b.price_per_night, b.total_price, b.created_at,
          to_char(b.check_in, 'YYYY-MM-DD') AS check_in, to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
          b.check_in AS check_in_date, b.guest_id,
+         v.rating AS review_rating, v.comment AS review_comment, v.created_at AS review_created_at,
          r.id AS room_id, r.number AS room_number, r.room_type,
          h.id AS hotel_id, h.city,
          CASE $3::text WHEN 'ky' THEN COALESCE(h.name_ky, h.name)
@@ -37,7 +38,8 @@ const VIEW = `
          END AS phase
     FROM bookings b
     JOIN rooms r  ON r.id = b.room_id
-    JOIN hotels h ON h.id = r.hotel_id`;
+    JOIN hotels h ON h.id = r.hotel_id
+    LEFT JOIN reviews v ON v.booking_id = b.id`;
 
 // $1 бронь, $2 сегодня, $3 язык.
 export const BOOKING_VIEW = `${VIEW} WHERE b.id = $1`;
@@ -56,6 +58,14 @@ export const CANCEL = `
    WHERE id = $1 AND guest_id = $2 AND status = 'confirmed' AND check_in > $3::date
   RETURNING id`;
 
-// $1 бронь, $2 гость. Почему отмена не сработала.
+// $1 бронь, $2 гость, $3 оценка, $4 текст, $5 сегодня. Отзыв только о своём завершённом проживании (раздел 10.6).
+export const INSERT_REVIEW = `
+  INSERT INTO reviews (booking_id, rating, comment)
+  SELECT b.id, $3::smallint, $4::text
+    FROM bookings b
+   WHERE b.id = $1 AND b.guest_id = $2 AND b.status = 'confirmed' AND b.check_out < $5::date
+  RETURNING id`;
+
+// $1 бронь, $2 гость. Почему отмена или отзыв не прошли.
 export const WHY_NOT_CANCELLED = `
   SELECT status FROM bookings WHERE id = $1 AND guest_id = $2`;

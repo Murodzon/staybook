@@ -8,7 +8,7 @@ import { newReference } from '../../reference.js';
 import type { Lang } from '../catalog/catalog.schemas.js';
 import type { CreateBookingInput } from './bookings.schemas.js';
 import {
-  BOOKING_VIEW, CANCEL, CLOSURE_OVERLAPS, INSERT_BOOKING, LOCK_ROOM, MY_BOOKINGS, WHY_NOT_CANCELLED,
+  BOOKING_VIEW, CANCEL, CLOSURE_OVERLAPS, INSERT_BOOKING, INSERT_REVIEW, LOCK_ROOM, MY_BOOKINGS, WHY_NOT_CANCELLED,
 } from './bookings.sql.js';
 
 const CURRENCY = 'KGS';
@@ -31,7 +31,11 @@ const toBooking = (row: Row) => ({
   totalPrice: row.total_price,
   currency: CURRENCY,
   canCancel: row.phase === 'upcoming',
-  canReview: false, // отзывы — этап 6
+  canReview: row.phase === 'past' && row.review_rating === null,
+  review:
+    row.review_rating === null
+      ? null
+      : { rating: row.review_rating, comment: row.review_comment ?? '', createdAt: row.review_created_at },
   createdAt: row.created_at,
 });
 
@@ -90,6 +94,23 @@ export async function cancelBooking(guestId: number, id: number, lang: Lang) {
     const { rows } = await pool.query(WHY_NOT_CANCELLED, [id, guestId]);
     if (!rows[0]) throw new AppError('NOT_FOUND');
     throw new AppError(rows[0].status === 'cancelled' ? 'BOOKING_ALREADY_CANCELLED' : 'BOOKING_ALREADY_STARTED');
+  }
+  return getOwnBooking(guestId, id, lang);
+}
+
+export async function createReview(guestId: number, id: number, input: { rating: number; comment: string }, lang: Lang) {
+  const today = todayInAppTz(config.timezone);
+  try {
+    const inserted = await pool.query(INSERT_REVIEW, [id, guestId, input.rating, input.comment || null, today]);
+    if (!inserted.rowCount) {
+      // Чужой или несуществующей брони «нет»; своя — значит проживание отменено или не завершено.
+      const { rows } = await pool.query(WHY_NOT_CANCELLED, [id, guestId]);
+      throw new AppError(rows[0] ? 'REVIEW_NOT_ALLOWED' : 'NOT_FOUND');
+    }
+  } catch (err) {
+    const { code, constraint } = constraintOf(err);
+    if (code === '23505' && constraint === 'reviews_booking_id_key') throw new AppError('REVIEW_DUPLICATE');
+    throw err;
   }
   return getOwnBooking(guestId, id, lang);
 }
