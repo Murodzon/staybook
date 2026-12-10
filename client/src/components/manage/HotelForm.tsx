@@ -2,14 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { CITIES } from '../../lib/cities';
 import type { HotelInput } from '../../lib/api/manage';
-import { AMENITIES } from '../../lib/types';
+import { AMENITIES, AMENITY_LABELS } from '../../lib/types';
 import type { TextKey } from '../../lib/i18n';
 import { hotelSchema, toHotelForm, toHotelInput } from '../../lib/manageSchema';
 import { usePreferences } from '../../lib/preferences';
 import { Field, TextArea } from '../Field';
 import { muted, primaryButton } from '../ui';
 
-const AMENITY_LABELS = { wifi: 'amenityWifi', parking: 'amenityParking', breakfast: 'amenityBreakfast' } as const;
 const check = 'flex min-h-11 cursor-pointer items-center gap-3 font-semibold';
 
 export function HotelForm({ hotel, onSave }: { hotel?: HotelInput; onSave: (input: HotelInput) => void }) {

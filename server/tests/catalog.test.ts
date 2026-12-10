@@ -66,6 +66,23 @@ describe('GET /api/hotels — поиск', () => {
     expect(osh).toBeGreaterThan(0);
   });
 
+  it('фильтр по удобствам оставляет отели, где есть все выбранные', async () => {
+    const found = async (city: string, amenities: string) =>
+      (await search({ city, ...stay(60, 64), amenities })).body.items.length;
+    // У «Ош Плаза» есть wifi и завтрак, парковки нет.
+    expect(await found('Ош', 'wifi,breakfast')).toBe(1);
+    expect(await found('Ош', 'parking')).toBe(0);
+    expect(await found('Ош', 'wifi,parking')).toBe(0);
+    expect(await found('Бишкек', 'wifi,parking,breakfast')).toBe(1);
+    expect(await found('Ош', '')).toBe(1);
+  });
+
+  it('неизвестное удобство — ошибка проверки', async () => {
+    const res = await search({ city: 'Ош', ...stay(60, 64), amenities: 'pool' });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('VALIDATION_FAILED');
+  });
+
   it('скрытый отель не ищется и не открывается', async () => {
     await sql("UPDATE hotels SET is_published = false WHERE city = 'Чолпон-Ата'");
     const hidden = (await sql("SELECT id FROM hotels WHERE city = 'Чолпон-Ата'")).rows[0].id;

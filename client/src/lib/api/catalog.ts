@@ -76,8 +76,11 @@ export async function callJson<T>(url: string, options: { method?: string; body?
 
 const getJson = <T>(url: string, signal?: AbortSignal) => callJson<T>(url, { signal });
 
-export const searchHotels = (city: string, stay: Stay, lang: Lang, sort: SortOrder, signal?: AbortSignal) =>
-  getJson<{ items: HotelSummary[] }>(`/api/hotels?${query({ city, ...stay, lang, sort })}`, signal).then((r) => r.items);
+export const searchHotels = (city: string, stay: Stay, lang: Lang, sort: SortOrder, signal?: AbortSignal, amenities: Amenity[] = []) =>
+  getJson<{ items: HotelSummary[] }>(
+    `/api/hotels?${query({ city, ...stay, lang, sort, ...(amenities.length > 0 && { amenities: amenities.join(',') }) })}`,
+    signal,
+  ).then((r) => r.items);
 
 export const getHotel = (id: number, lang: Lang, signal?: AbortSignal) =>
   getJson<HotelDetails>(`/api/hotels/${id}?${query({ lang })}`, signal);

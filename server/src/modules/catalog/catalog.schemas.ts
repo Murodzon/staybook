@@ -16,6 +16,12 @@ export const searchQuery = z.object({
   city: z.string().trim().min(1).max(100),
   ...stay,
   sort: z.enum(['price', 'rating']).default('price'),
+  // Список через запятую: amenities=wifi,parking. Пусто — без фильтра.
+  amenities: z
+    .string()
+    .default('')
+    .transform((value) => value.split(',').filter(Boolean))
+    .pipe(z.array(z.enum(['wifi', 'parking', 'breakfast'])).max(3)),
   lang,
 });
 

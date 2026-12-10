@@ -32,10 +32,10 @@ const toReview = (row: Row) => ({
   createdAt: row.created_at,
 });
 
-export async function searchHotels(query: Stay & { city: string; sort: 'price' | 'rating'; lang: Lang }) {
+export async function searchHotels(query: Stay & { city: string; sort: 'price' | 'rating'; amenities: string[]; lang: Lang }) {
   checkStay(query);
   const { rows } = await pool.query(SQL.SEARCH, [
-    query.city, query.checkIn, query.checkOut, query.guests, query.lang, query.sort,
+    query.city, query.checkIn, query.checkOut, query.guests, query.lang, query.sort, query.amenities,
   ]);
   return rows.map((row) => ({
     id: row.id,

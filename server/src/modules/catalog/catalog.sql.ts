@@ -28,7 +28,8 @@ const rating = `
       JOIN rooms rr   ON rr.id = b.room_id
      WHERE rr.hotel_id = h.id) rt ON true`;
 
-// $1 город, $2 заезд, $3 выезд, $4 гостей, $5 язык, $6 сортировка.
+// $1 город, $2 заезд, $3 выезд, $4 гостей, $5 язык, $6 сортировка,
+// $7 удобства: у отеля должны быть все перечисленные.
 // Отель попадает в выдачу только при наличии свободного подходящего номера (BR-6).
 export const SEARCH = `
   WITH free_rooms AS (
@@ -42,7 +43,7 @@ export const SEARCH = `
     FROM hotels h
     JOIN free_rooms f ON f.hotel_id = h.id
     ${rating}
-   WHERE h.is_published AND lower(h.city) = lower($1)
+   WHERE h.is_published AND lower(h.city) = lower($1) AND h.amenities @> $7::text[]
    GROUP BY h.id, rt.avg_rating, rt.reviews_count
    ORDER BY CASE WHEN $6::text = 'rating' THEN rt.avg_rating END DESC NULLS LAST, from_price, name`;
 

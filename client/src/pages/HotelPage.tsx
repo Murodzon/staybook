@@ -11,17 +11,12 @@ import { nightsBetween } from '../lib/dates';
 import { ApiStatus } from '../components/ApiStatus';
 import { ApiError, getHotel, getRooms, useApi, } from '../lib/api/catalog';
 import { useUser } from '../lib/session';
-import type { Amenity } from '../lib/types';
+import { AMENITY_LABELS } from '../lib/types';
 import { formatDate, type TextKey } from '../lib/i18n';
 import { hotelPhotos } from '../lib/photos';
 import { usePreferences } from '../lib/preferences';
 import { makeSearchSchema } from '../lib/searchSchema';
 
-const AMENITY_LABELS: Record<Amenity, TextKey> = {
-  wifi: 'amenityWifi',
-  parking: 'amenityParking',
-  breakfast: 'amenityBreakfast',
-};
 
 const panel = 'rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-[#101c1b]';
 

@@ -24,6 +24,13 @@ describe('запросы к API каталога', () => {
     });
   });
 
+  it('выбранные удобства уходят в запрос через запятую', async () => {
+    const fetch = mockFetch(200, { items: [] });
+    await searchHotels('Ош', stay, 'ru', 'price', undefined, ['wifi', 'parking']);
+    const url = new URL(String(fetch.mock.calls[0][0]), 'http://x');
+    expect(url.searchParams.get('amenities')).toBe('wifi,parking');
+  });
+
   it('номера и отель — по своим адресам', async () => {
     const fetch = mockFetch(200, { items: [] });
     await getRooms(3, stay, 'ky');
