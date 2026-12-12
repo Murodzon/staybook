@@ -23,9 +23,14 @@ export function AccountNav() {
       ) : (
         <>
           {user.role === 'guest' && (
-            <NavLink to="/bookings" className={item}>
-              {t('myBookings')}
-            </NavLink>
+            <>
+              <NavLink to="/bookings" className={item}>
+                {t('myBookings')}
+              </NavLink>
+              <NavLink to="/favorites" className={item}>
+                {t('favorites')}
+              </NavLink>
+            </>
           )}
           {user.role === 'manager' && (
             <NavLink to="/manage" className={item}>

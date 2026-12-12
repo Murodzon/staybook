@@ -7,6 +7,7 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { Layout } from './components/Layout';
 import { RequireAuth } from './components/RequireAuth';
 import { PreferencesProvider } from './lib/preferences';
+import { FavoritesPage } from './pages/FavoritesPage';
 import { HotelPage } from './pages/HotelPage';
 import { ManageBookingsPage } from './pages/manage/ManageBookingsPage';
 import { ManageHotelPage } from './pages/manage/ManageHotelPage';
@@ -39,6 +40,7 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<RequireAuth role="guest" />}>
             <Route path="checkout" element={<CheckoutPage />} />
             <Route path="bookings" element={<BookingsPage />} />
+            <Route path="favorites" element={<FavoritesPage />} />
             <Route path="bookings/:bookingId" element={<BookingPage />} />
           </Route>
           <Route path="manage" element={<RequireAuth role="manager" />}>

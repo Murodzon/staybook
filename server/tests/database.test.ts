@@ -45,13 +45,13 @@ const book = (checkIn: string, checkOut: string, status = 'confirmed') =>
 const count = async (table: string) => (await pool.query(`SELECT count(*)::int AS n FROM ${table}`)).rows[0].n;
 
 describe('миграция и тестовые данные', () => {
-  it('создаёт семь таблиц', async () => {
+  it('создаёт восемь таблиц', async () => {
     const { rows } = await pool.query(
       `SELECT table_name FROM information_schema.tables
        WHERE table_schema = 'public' AND table_name <> 'pgmigrations' ORDER BY 1`,
     );
     expect(rows.map((row) => row.table_name)).toEqual([
-      'bookings', 'hotel_managers', 'hotels', 'reviews', 'room_closures', 'rooms', 'users',
+      'bookings', 'favorites', 'hotel_managers', 'hotels', 'reviews', 'room_closures', 'rooms', 'users',
     ]);
   });
 

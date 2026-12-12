@@ -1,7 +1,7 @@
 // SQL каталога (разделы 8.9 и 11.4 дизайна). Значения передаются только параметрами.
 
 // Текст на выбранном языке; если перевода нет — русский. column и lang задаёт код, а не пользователь.
-const tr = (column: string, lang: string) =>
+export const tr = (column: string, lang: string) =>
   `CASE ${lang}::text WHEN 'ky' THEN COALESCE(${column}_ky, ${column})
                      WHEN 'en' THEN COALESCE(${column}_en, ${column})
                      ELSE ${column} END`;
@@ -20,7 +20,7 @@ const unavailableReason = (from: string, to: string, guests: string) => `
                     AND c.period && ${overlapsStay(from, to)}) THEN 'CLOSED'
   END`;
 
-const rating = `
+export const rating = `
   LEFT JOIN LATERAL (
     SELECT round(avg(v.rating), 1)::float8 AS avg_rating, count(*)::int AS reviews_count
       FROM reviews v

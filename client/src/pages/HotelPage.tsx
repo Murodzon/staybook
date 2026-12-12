@@ -1,4 +1,5 @@
 import { Link, useParams, useSearchParams } from 'react-router';
+import { FavoriteButton } from '../components/FavoriteButton';
 import { Gallery } from '../components/Gallery';
 import { HotelCover } from '../components/HotelCover';
 import { Icon } from '../components/Icon';
@@ -86,7 +87,10 @@ export function HotelPage() {
       )}
 
       <section className={`mt-4 ${panel}`}>
-        <h1 className="text-3xl font-extrabold tracking-tight break-words">{hotel.name}</h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="text-3xl font-extrabold tracking-tight break-words">{hotel.name}</h1>
+          <FavoriteButton hotelId={hotel.id} />
+        </div>
         <p className="mt-2 flex items-start gap-1.5 font-semibold text-brand-700 dark:text-teal-300">
           <Icon name="pin" className="mt-0.5 size-5" />
           {cityName}, {hotel.address}
