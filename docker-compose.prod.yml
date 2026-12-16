@@ -1,0 +1,45 @@
+# Запуск на сервере: база — отдельный AWS RDS, HTTPS делает Caddy. Порядок — в DEPLOY.md.
+#   docker compose -f docker-compose.prod.yml up -d --build --wait
+# Секреты и адреса — только в файле .env на сервере (образец .env.prod.example).
+name: staybook-prod
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "10" }
+services:
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    logging: *logging
+    # При каждом запуске: новые миграции, тестовые данные (только в пустую базу), затем сервер.
+    command: ["sh", "-c", "node node_modules/node-pg-migrate/bin/node-pg-migrate.js up --verbose false && node dist/seed-cli.js && exec node dist/server.js"]
+    env_file: .env
+    environment:
+      PORT: 3000
+      TRUST_PROXY: 1  # перед приложением один прокси (Caddy): так виден настоящий адрес посетителя
+      APP_TIMEZONE: Asia/Bishkek
+      LOG_LEVEL: info
+    volumes: ["./certs:/certs:ro"]  # сертификат AWS для проверки соединения с базой
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    logging: *logging
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_ADDRESS: ${DOMAIN:-:80}  # с доменом Caddy сам получает сертификат HTTPS
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+volumes:
+  caddy_data:
+  caddy_config:

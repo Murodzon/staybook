@@ -22,6 +22,9 @@ export const logger = pino({
 
 export const app = express();
 
+// Без этого за прокси все посетители имели бы один адрес и делили общий лимит попыток входа.
+app.set('trust proxy', config.trustProxy);
+
 app.use(helmet());
 app.use(pinoHttp({ logger }));
 app.use(express.json({ limit: '100kb' }));
