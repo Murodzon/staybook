@@ -11,6 +11,9 @@ export type HotelInput = {
   description: Localized;
   amenities: Amenity[];
   isPublished: boolean;
+  phone: string;
+  whatsapp: string;
+  telegram: string;
 };
 export type Hotel = HotelInput & { id: number };
 
@@ -41,6 +44,9 @@ export const toPayload = (input: HotelInput) => ({
   city: input.city,
   amenities: input.amenities,
   isPublished: input.isPublished,
+  phone: input.phone,
+  whatsapp: input.whatsapp,
+  telegram: input.telegram,
   ...Object.fromEntries(
     TEXTS.flatMap((field) => [
       [field, input[field].ru],
@@ -55,6 +61,9 @@ export const fromRow = (row: Flat): Hotel => ({
   city: row.city,
   amenities: row.amenities || [],
   isPublished: Boolean(row.isPublished),
+  phone: row.phone ?? '',
+  whatsapp: row.whatsapp ?? '',
+  telegram: row.telegram ?? '',
   ...(Object.fromEntries(
     TEXTS.map((field) => [
       field,

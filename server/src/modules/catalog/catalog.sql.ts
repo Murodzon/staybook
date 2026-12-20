@@ -50,7 +50,8 @@ export const SEARCH = `
 // $1 отель, $2 язык.
 export const HOTEL = `
   SELECT h.id, ${tr('h.name', '$2')} AS name, h.city, ${tr('h.address', '$2')} AS address,
-         ${tr('h.description', '$2')} AS description, h.amenities, rt.avg_rating, rt.reviews_count
+         ${tr('h.description', '$2')} AS description, h.amenities, h.phone, h.whatsapp, h.telegram,
+         rt.avg_rating, rt.reviews_count
     FROM hotels h
     ${rating}
    WHERE h.id = $1 AND h.is_published`;

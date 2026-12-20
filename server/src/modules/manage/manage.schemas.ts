@@ -6,7 +6,19 @@ const text = (min: number, max: number) => z.string().trim().min(min).max(max);
 const translation = (max: number, min = 1) =>
   z.union([z.literal(''), text(min, max)]).transform((value) => value || null);
 
+// Пустое поле хранится как NULL. Пробелы, скобки и дефисы в номере и «@» в имени убираются.
+const contact = (clean: RegExp, pattern: RegExp) =>
+  z
+    .string()
+    .transform((value) => value.replace(clean, ''))
+    .pipe(z.union([z.literal(''), z.string().regex(pattern)]))
+    .transform((value) => value || null);
+const phoneNumber = () => contact(/[\s()-]/g, /^\+\d{9,15}$/);
+
 const hotelFields = {
+  phone: phoneNumber(),
+  whatsapp: phoneNumber(),
+  telegram: contact(/^\s*@|\s/g, /^[A-Za-z]\w{4,31}$/),
   name: text(2, 150),
   nameKy: translation(150, 2),
   nameEn: translation(150, 2),
@@ -25,7 +37,7 @@ const hotelFields = {
 };
 
 export const createHotelBody = z.object(hotelFields).partial({
-  nameKy: true, nameEn: true, addressKy: true, addressEn: true, shortDescriptionKy: true, shortDescriptionEn: true,
+  phone: true, whatsapp: true, telegram: true, nameKy: true, nameEn: true, addressKy: true, addressEn: true, shortDescriptionKy: true, shortDescriptionEn: true,
   description: true, descriptionKy: true, descriptionEn: true, amenities: true, isPublished: true,
 });
 export const updateHotelBody = z.object(hotelFields).partial();

@@ -7,6 +7,12 @@ export const LANGUAGES = ['ru', 'ky', 'en'] as const;
 export type Lang = (typeof LANGUAGES)[number];
 
 const ru = {
+  aboutTitle: 'О сайте',
+  aboutIntro: 'StayBook помогает найти и забронировать номер в отелях Кыргызстана: в Бишкеке, Чолпон-Ате и Оше.',
+  aboutHow: 'Выберите город, даты и число гостей, откройте отель и забронируйте свободный номер. Вопросы можно задать отелю по телефону, в WhatsApp или Telegram.',
+  aboutNote: 'Это учебный проект: деньги не списываются.',
+  contactHotel: 'Связаться с отелем',
+  callHotel: 'Позвонить',
   pageTitle: 'StayBook — бронирование номеров',
   langLabel: 'Язык',
   themeToDark: 'Включить тёмную тему',
@@ -86,6 +92,12 @@ export type Dictionary = Record<TextKey, string>;
 
 // Тип Dictionary не даст забыть перевод: без любого ключа проверка типов не пройдёт.
 const ky: Record<BaseKey, string> = {
+  aboutTitle: 'Сайт жөнүндө',
+  aboutIntro: 'StayBook Кыргызстандын мейманканаларынан бөлмө табууга жана брондоого жардам берет: Бишкек, Чолпон-Ата жана Ош.',
+  aboutHow: 'Шаарды, күндөрдү жана коноктордун санын тандап, мейманкананы ачып, бош бөлмөнү брондоңуз. Суроолорду мейманканага телефон, WhatsApp же Telegram аркылуу бериңиз.',
+  aboutNote: 'Бул окуу долбоору: акча алынбайт.',
+  contactHotel: 'Мейманкана менен байланышуу',
+  callHotel: 'Чалуу',
   pageTitle: 'StayBook — бөлмө брондоо',
   langLabel: 'Тил',
   themeToDark: 'Караңгы теманы күйгүзүү',
@@ -159,6 +171,12 @@ const ky: Record<BaseKey, string> = {
 };
 
 const en: Record<BaseKey, string> = {
+  aboutTitle: 'About',
+  aboutIntro: 'StayBook helps you find and book a hotel room in Kyrgyzstan: Bishkek, Cholpon-Ata and Osh.',
+  aboutHow: 'Choose a city, dates and number of guests, open a hotel and book a free room. You can ask the hotel by phone, WhatsApp or Telegram.',
+  aboutNote: 'This is a student project: no money is charged.',
+  contactHotel: 'Contact the hotel',
+  callHotel: 'Call',
   pageTitle: 'StayBook — hotel room booking',
   langLabel: 'Language',
   themeToDark: 'Switch to dark theme',

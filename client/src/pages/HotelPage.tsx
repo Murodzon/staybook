@@ -1,6 +1,7 @@
 import { Link, useParams, useSearchParams } from 'react-router';
 import { FavoriteButton } from '../components/FavoriteButton';
 import { Gallery } from '../components/Gallery';
+import { HotelContacts } from '../components/HotelContacts';
 import { HotelCover } from '../components/HotelCover';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
@@ -108,6 +109,7 @@ export function HotelPage() {
             </li>
           ))}
         </ul>
+        <HotelContacts phone={hotel.phone} whatsapp={hotel.whatsapp} telegram={hotel.telegram} />
       </section>
 
       <section className="mt-8">

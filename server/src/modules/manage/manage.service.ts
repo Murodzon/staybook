@@ -20,6 +20,7 @@ const HOTEL_COLUMNS = {
   shortDescription: 'short_description', shortDescriptionKy: 'short_description_ky', shortDescriptionEn: 'short_description_en',
   description: 'description', descriptionKy: 'description_ky', descriptionEn: 'description_en',
   amenities: 'amenities', isPublished: 'is_published',
+  phone: 'phone', whatsapp: 'whatsapp', telegram: 'telegram',
 } as const;
 const ROOM_COLUMNS = {
   number: 'number', roomType: 'room_type', capacity: 'capacity',

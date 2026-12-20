@@ -26,6 +26,9 @@ export type HotelDetails = {
   address: string;
   description: string;
   amenities: Amenity[];
+  phone: string;
+  whatsapp: string;
+  telegram: string;
   avgRating: number | null;
   reviewsCount: number;
   reviews: ReviewItem[];

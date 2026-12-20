@@ -46,6 +46,17 @@ export function SearchPage() {
           </article>
         ))}
       </section>
+
+      <section aria-labelledby="about-title" className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-[#101c1b]">
+          <h2 id="about-title" className="mb-3 text-2xl font-extrabold tracking-tight">{t('aboutTitle')}</h2>
+          <div className="max-w-3xl space-y-2 text-slate-600 dark:text-slate-300">
+            <p>{t('aboutIntro')}</p>
+            <p>{t('aboutHow')}</p>
+            <p className="font-semibold">{t('aboutNote')}</p>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

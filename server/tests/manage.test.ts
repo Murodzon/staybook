@@ -75,6 +75,15 @@ describe('отели', () => {
     expect(found.body.items[0]).toMatchObject({ id, name: 'New Hotel', fromPrice: 1000 });
   });
 
+  it('контакты отеля сохраняются очищенными и видны посетителю', async () => {
+    const res = await call(manager, 'patch', `/hotels/${id}`, { phone: '+996 (555) 00-00-00', whatsapp: '', telegram: '@test_hotel' });
+    expect(res.body).toMatchObject({ phone: '+996555000000', whatsapp: '', telegram: 'test_hotel' });
+    const page = await request(app).get(`/api/hotels/${id}`);
+    expect(page.body).toMatchObject({ phone: '+996555000000', whatsapp: '', telegram: 'test_hotel' });
+    expect((await call(manager, 'patch', `/hotels/${id}`, { telegram: 'https://evil.example' })).status).toBe(400);
+    expect((await call(manager, 'patch', `/hotels/${id}`, { phone: '12345' })).status).toBe(400);
+  });
+
   it('скрытый отель пропадает из поиска, остальные поля не меняются', async () => {
     const res = await call(manager, 'patch', `/hotels/${id}`, { isPublished: false });
     expect(res.body).toMatchObject({ name: 'Новый отель', isPublished: false });

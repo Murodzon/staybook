@@ -15,7 +15,18 @@ const optionalName = z
 const short = z.string().trim().max(200, key('errShort'));
 const optional = z.string().trim();
 
+// Пробелы, скобки и дефисы убираются; пустое поле — контакта нет.
+const contact = (clean: RegExp, pattern: RegExp, message: TextKey) =>
+  z
+    .string()
+    .transform((value) => value.replace(clean, ''))
+    .refine((value) => value === '' || pattern.test(value), message);
+const phoneNumber = contact(/[\s()-]/g, /^\+\d{9,15}$/, 'errPhone');
+
 export const hotelSchema = z.object({
+  phone: phoneNumber,
+  whatsapp: phoneNumber,
+  telegram: contact(/^\s*@|\s/g, /^[A-Za-z]\w{4,31}$/, 'errTelegram'),
   city: required,
   name,
   name_ky: optionalName,
@@ -50,6 +61,9 @@ export function toHotelInput(form: z.output<typeof hotelSchema>): HotelInput {
     city: findCity(form.city)?.value ?? form.city,
     amenities: form.amenities,
     isPublished: form.isPublished,
+    phone: form.phone,
+    whatsapp: form.whatsapp,
+    telegram: form.telegram,
     name: localized(form.name, form.name_ky, form.name_en),
     address: localized(form.address, form.address_ky, form.address_en),
     shortDescription: localized(form.shortDescription, form.shortDescription_ky, form.shortDescription_en),
@@ -66,7 +80,10 @@ export function toHotelForm(hotel?: HotelInput): HotelForm {
     ]),
   );
   return {
-    ...(values as Omit<HotelForm, 'city' | 'amenities' | 'isPublished'>),
+    ...(values as Omit<HotelForm, 'city' | 'amenities' | 'isPublished' | 'phone' | 'whatsapp' | 'telegram'>),
+    phone: hotel?.phone ?? '',
+    whatsapp: hotel?.whatsapp ?? '',
+    telegram: hotel?.telegram ?? '',
     city: hotel?.city ?? '',
     amenities: hotel?.amenities ?? [],
     isPublished: hotel?.isPublished ?? true,

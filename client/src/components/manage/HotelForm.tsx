@@ -58,6 +58,15 @@ export function HotelForm({ hotel, onSave }: { hotel?: HotelInput; onSave: (inpu
       {translation('_ky', 'translationKy')}
       {translation('_en', 'translationEn')}
       <fieldset>
+        <legend className="font-extrabold">{t('contactsTitle')}</legend>
+        <p className={`mb-3 text-sm ${muted}`}>{t('contactsHint')}</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label={t('phoneLabel')} type="tel" placeholder="+996 XXX XXX XXX" error={error(errors.phone?.message)} {...register('phone')} />
+          <Field label="WhatsApp" type="tel" placeholder="+996 XXX XXX XXX" error={error(errors.whatsapp?.message)} {...register('whatsapp')} />
+          <Field label="Telegram" placeholder="@username" error={error(errors.telegram?.message)} {...register('telegram')} />
+        </div>
+      </fieldset>
+      <fieldset>
         <legend className="font-extrabold">{t('amenitiesTitle')}</legend>
         <div className="flex flex-wrap gap-x-6">
           {AMENITIES.map((amenity) => (

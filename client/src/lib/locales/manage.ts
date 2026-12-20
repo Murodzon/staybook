@@ -1,4 +1,9 @@
 const ru = {
+  contactsTitle: 'Контакты отеля',
+  contactsHint: 'Гости увидят их на странице отеля. Заполните то, что есть.',
+  phoneLabel: 'Телефон',
+  errPhone: 'Номер в формате +996 и цифры',
+  errTelegram: 'Имя в Telegram: от 5 латинских букв, цифр или _',
   addHotel: 'Добавить отель',
   newHotel: 'Новый отель',
   noOwnHotels: 'У вас пока нет отелей',
@@ -61,6 +66,11 @@ const ru = {
 };
 
 const ky: Record<keyof typeof ru, string> = {
+  contactsTitle: 'Мейманкананын байланышы',
+  contactsHint: 'Коноктор муну мейманкананын барагынан көрүшөт. Барын толтуруңуз.',
+  phoneLabel: 'Телефон',
+  errPhone: 'Номер +996 жана сандар түрүндө',
+  errTelegram: 'Telegram аты: кеминде 5 латын тамгасы, сан же _',
   addHotel: 'Мейманкана кошуу',
   newHotel: 'Жаңы мейманкана',
   noOwnHotels: 'Азырынча мейманканаңыз жок',
@@ -123,6 +133,11 @@ const ky: Record<keyof typeof ru, string> = {
 };
 
 const en: Record<keyof typeof ru, string> = {
+  contactsTitle: 'Hotel contacts',
+  contactsHint: 'Guests see them on the hotel page. Fill in what you have.',
+  phoneLabel: 'Phone',
+  errPhone: 'Use the format +996 followed by digits',
+  errTelegram: 'Telegram username: at least 5 Latin letters, digits or _',
   addHotel: 'Add hotel',
   newHotel: 'New hotel',
   noOwnHotels: 'You have no hotels yet',
