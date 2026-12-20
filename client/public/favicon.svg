@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64">
+  <!-- Значок StayBook: солнце с түндүком (верхним кругом юрты). -->
+  <rect x="-32" y="-32" width="64" height="64" rx="15" fill="#0c5f59"/>
+  <g fill="#f6b44b">
+    <path transform="rotate(0)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(22.5)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(45)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(67.5)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(90)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(112.5)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(135)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(157.5)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(180)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(202.5)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(225)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(247.5)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(270)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(292.5)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(315)" d="M-5-19 0-28 5-19Z"/>
+    <path transform="rotate(337.5)" d="M-5-19 0-28 5-19Z"/>
+    <circle r="18"/>
+  </g>
+  <g fill="none" stroke="#07302f" stroke-width="2.6" stroke-linecap="round">
+    <circle r="12.5"/>
+    <g transform="rotate(45)"><path d="M-11-4Q0 0 11-4M-11 4Q0 0 11 4"/></g>
+    <g transform="rotate(-45)"><path d="M-11-4Q0 0 11-4M-11 4Q0 0 11 4"/></g>
+  </g>
+</svg>

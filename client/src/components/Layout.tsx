@@ -14,9 +14,7 @@ export function Layout() {
       <header className="bg-brand-900 text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
           <Link to="/" className="inline-flex min-h-11 items-center gap-2.5 text-xl font-extrabold tracking-tight">
-            <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-sun text-lg text-ink">
-              S
-            </span>
+            <img src="/favicon.svg" alt="" width={36} height={36} className="size-9" />
             StayBook
           </Link>
           <div className="flex flex-wrap items-center gap-2">
