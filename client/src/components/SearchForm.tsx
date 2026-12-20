@@ -5,6 +5,7 @@ import { addDays, todayInAppTz } from '../lib/dates';
 import type { TextKey } from '../lib/i18n';
 import { usePreferences } from '../lib/preferences';
 import { makeSearchSchema, type SearchParams } from '../lib/searchSchema';
+import { CityField } from './CityField';
 import { FormField } from './FormField';
 import { Icon } from './Icon';
 
@@ -18,6 +19,7 @@ export function SearchForm({ onSearch }: Props) {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors, isSubmitted },
   } = useForm({
     resolver: zodResolver(makeSearchSchema(today)),
@@ -36,7 +38,14 @@ export function SearchForm({ onSearch }: Props) {
       className="rounded-3xl bg-white p-3 text-ink shadow-2xl shadow-brand-900/25 sm:p-4 dark:bg-[#101c1b] dark:text-slate-100 dark:ring-1 dark:ring-white/10"
     >
       <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_0.7fr_auto]">
-        <FormField label={t('city')} icon="pin" placeholder={t('cityPlaceholder')} error={error(errors.city?.message)} {...register('city')} />
+        <CityField
+          label={t('city')}
+          placeholder={t('cityPlaceholder')}
+          error={error(errors.city?.message)}
+          value={watch('city')}
+          onPick={(city) => setValue('city', city, { shouldValidate: isSubmitted })}
+          {...register('city')}
+        />
         <FormField label={t('checkIn')} icon="calendar" type="date" min={today} error={error(errors.checkIn?.message)} {...register('checkIn')} />
         <FormField label={t('checkOut')} icon="calendar" type="date" min={addDays(today, 1)} error={error(errors.checkOut?.message)} {...register('checkOut')} />
         <FormField label={t('guests')} icon="users" type="number" min={1} max={20} error={error(errors.guests?.message)} {...register('guests')} />

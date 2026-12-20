@@ -17,7 +17,7 @@ test('гость: регистрация → поиск → бронь → от�
   await expect(page.getByRole('button', { name: 'Выйти' })).toBeVisible();
 
   await page.goto('/');
-  await page.getByRole('textbox', { name: 'Город' }).fill('Бишкек');
+  await page.getByRole('combobox', { name: 'Город' }).fill('Бишкек');
   await page.getByLabel('Заезд').fill(day(start));
   await page.getByLabel('Выезд').fill(day(start + 2));
   await page.getByRole('button', { name: 'Найти' }).click();
