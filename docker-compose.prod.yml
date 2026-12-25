@@ -2,9 +2,9 @@
 #   docker compose -f docker-compose.prod.yml up -d --build --wait
 # Секреты и адреса — только в файле .env на сервере (образец .env.prod.example).
 name: staybook-prod
+# Логи пишутся в журнал Ubuntu (journald): они остаются после пересоздания контейнера при релизе.
 x-logging: &logging
-  driver: json-file
-  options: { max-size: "20m", max-file: "10" }
+  driver: journald
 services:
   app:
     build: .

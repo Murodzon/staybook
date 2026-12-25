@@ -88,16 +88,25 @@ docker compose -f docker-compose.prod.yml up -d --build --wait
 ## Логи и статистика
 
 Каждый запрос записан строкой JSON: время, адрес, код ответа, длительность.
+Логи лежат в журнале Ubuntu (journald) и не стираются при релизе.
+
+Статистика: пользователи и брони из базы, запросы и ошибки из логов.
 
 ```bash
-docker compose -f docker-compose.prod.yml logs -f app                  # в реальном времени
-docker compose -f docker-compose.prod.yml logs --since 24h app          # за сутки
-docker compose -f docker-compose.prod.yml logs app | grep -c '"statusCode":'     # всего запросов
-docker compose -f docker-compose.prod.yml logs app | grep -c '"statusCode":500'  # ошибок сервера
+sh stats.sh                  # за последние 24 часа
+sh stats.sh "7 days ago"     # за неделю
+sh stats.sh "1 hour ago"     # за час
 ```
 
-Хранится до 200 МБ на сервис; при пересоздании контейнера (релизе) старые логи удаляются.
-Перед релизом их можно сохранить: `docker compose -f docker-compose.prod.yml logs app > ~/app-$(date +%F).log`.
+Сами записи:
+
+```bash
+docker compose -f docker-compose.prod.yml logs -f app                              # в реальном времени
+journalctl CONTAINER_NAME=staybook-prod-app-1 --since "24 hours ago" -o cat        # и из прошлых релизов
+journalctl CONTAINER_NAME=staybook-prod-app-1 -o cat | grep '"statusCode":500'     # ошибки сервера
+```
+
+Сколько места занимает журнал: `journalctl --disk-usage`. Старые записи Ubuntu удаляет сама.
 
 ## Проверка через REST API (Hoppscotch / Postman)
 
